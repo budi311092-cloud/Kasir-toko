@@ -10,7 +10,7 @@
     <style>
         :root { --primary:#2563eb; --success:#16a34a; --danger:#dc2626; --warning:#d97706; --dark:#0f172a; --bg:#f8fafc; }
         * { box-sizing:border-box; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-        body { background:var(--bg); color:#1e293b; height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+        body { background:var(--bg); color:#1e293b; height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
         button { cursor:pointer; }
 
         /* LOGIN */
@@ -23,10 +23,10 @@
         .num-btn:active { background:var(--primary); }
 
         /* HEADER */
-        header { background:var(--dark); color:#fff; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; gap:6px; flex-wrap:wrap; }
+        header { background:var(--dark); color:#fff; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; gap:6px; flex-wrap:wrap; }
         .brand-wrap, .nav-tabs { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .role-pill { background:#1e293b; border:1px solid #475569; color:#e2e8f0; padding:3px 8px; border-radius:999px; font-size:0.68rem; font-weight:bold; }
-        .tab-btn { background:#334155; border:none; color:#cbd5e1; padding:7px 11px; border-radius:6px; font-weight:bold; font-size:0.74rem; }
+        .tab-btn { background:#334155; border:none; color:#cbd5e1; padding:6px 10px; border-radius:6px; font-weight:bold; font-size:0.73rem; }
         .tab-btn.active { background:var(--primary); color:#fff; }
         .sync-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:20px; font-size:0.64rem; font-weight:bold; background:#1e293b; color:#cbd5e1; border:1px solid #334155; cursor:pointer; }
         .sync-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; }
@@ -34,44 +34,44 @@
         .sync-dot.syncing { background:#f59e0b; }
 
         /* LAYOUT */
-        .main-view { display:none; flex:1; overflow:hidden; padding:10px; gap:10px; }
+        .main-view { display:none; flex:1; min-height:0; overflow:hidden; padding:8px 10px; gap:8px; }
         .main-view.active { display:flex; }
 
         /* KASIR */
-        .pos-left { flex:1.6; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
-        .pending-banner { width:100%; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:9px 12px; border-radius:10px; font-weight:bold; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
-        .count-tag { background:var(--warning); color:#fff; padding:3px 8px; border-radius:999px; font-size:0.7rem; }
-        .search-bar { position:relative; }
-        .search-bar input { width:100%; padding:10px 36px 10px 12px; border:2px solid #e2e8f0; border-radius:10px; font-size:0.94rem; outline:none; background:#fff; }
+        .pos-left { flex:1.5; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+        .pending-banner { width:100%; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:7px 10px; border-radius:10px; font-weight:bold; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+        .count-tag { background:var(--warning); color:#fff; padding:2px 8px; border-radius:999px; font-size:0.68rem; }
+        .search-bar { position:relative; flex-shrink:0; }
+        .search-bar input { width:100%; padding:9px 36px 9px 11px; border:2px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; background:#fff; }
         .search-bar input:focus { border-color:var(--primary); }
         .clear-x { position:absolute; right:9px; top:50%; transform:translateY(-50%); border:none; background:#e2e8f0; color:#475569; width:22px; height:22px; border-radius:50%; font-size:0.74rem; font-weight:bold; display:none; align-items:center; justify-content:center; }
-        .prod-grid { flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:8px; align-content:start; padding-bottom:16px; }
-        .empty-hint { grid-column:1/-1; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:22px 14px; text-align:center; color:#64748b; font-size:0.82rem; }
-        .prod-card { background:#fff; padding:10px; border-radius:10px; border:1px solid #e2e8f0; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; min-height:92px; }
+        .prod-grid { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:7px; align-content:start; padding-bottom:8px; }
+        .empty-hint { grid-column:1/-1; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:12px 10px; text-align:center; color:#64748b; font-size:0.78rem; }
+        .prod-card { background:#fff; padding:9px; border-radius:10px; border:1px solid #e2e8f0; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; min-height:84px; }
         .prod-card.weigh-card { border-left:4px solid var(--success); }
         .prod-card.low-stock { border-color:#fbbf24; background:#fffbeb; }
         .prod-card.out-stock { border-color:#fca5a5; background:#fef2f2; }
-        .prod-card h4 { font-size:0.83rem; margin-bottom:4px; color:#0f172a; line-height:1.25; }
-        .prod-card .price { font-weight:bold; color:var(--primary); font-size:0.86rem; }
-        .prod-card .stock { font-size:0.69rem; color:#64748b; margin-top:4px; }
+        .prod-card h4 { font-size:0.82rem; margin-bottom:3px; color:#0f172a; line-height:1.25; }
+        .prod-card .price { font-weight:bold; color:var(--primary); font-size:0.85rem; }
+        .prod-card .stock { font-size:0.68rem; color:#64748b; margin-top:3px; }
         .badge { display:inline-block; font-size:0.6rem; padding:2px 5px; border-radius:4px; font-weight:bold; }
         .b-weigh, .b-ok { background:#dcfce7; color:#166534; }
         .b-warn { background:#fef3c7; color:#92400e; }
         .b-out { background:#fee2e2; color:#991b1b; }
         .b-exp { background:#ffedd5; color:#9a3412; }
 
-        .pos-right { flex:1; background:#fff; border-radius:12px; border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; min-width:300px; }
-        .cart-list { flex:1; overflow-y:auto; padding:10px; }
-        .cart-item { display:flex; flex-direction:column; padding:7px 0; border-bottom:1px solid #f1f5f9; gap:4px; }
+        .pos-right { flex:1; min-height:0; background:#fff; border-radius:12px; border:1px solid #e2e8f0; display:flex; flex-direction:column; overflow:hidden; min-width:300px; }
+        .cart-list { flex:1; min-height:0; overflow-y:auto; padding:8px 10px; }
+        .cart-item { display:flex; flex-direction:column; padding:6px 0; border-bottom:1px solid #f1f5f9; gap:4px; }
         .cart-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
         .pt-toggle { display:flex; background:#f1f5f9; border-radius:4px; padding:2px; border:1px solid #e2e8f0; }
         .pt-btn { border:none; background:transparent; padding:2px 6px; font-size:0.64rem; font-weight:bold; border-radius:3px; color:#64748b; }
         .pt-btn.active { background:var(--primary); color:#fff; }
         .qty-btn { width:26px; height:26px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; font-weight:bold; }
         .qty-inp { width:48px; height:26px; border:1px solid #cbd5e1; border-radius:6px; text-align:center; font-weight:bold; font-size:0.82rem; background:#fff; margin:0 2px; }
-        .cart-footer { padding:11px; background:#f8fafc; border-top:2px solid #e2e8f0; }
-        .total-row { display:flex; justify-content:space-between; font-size:1.12rem; font-weight:800; margin-bottom:9px; color:var(--dark); }
-        .btn-pay { width:100%; padding:12px; background:var(--success); color:#fff; border:none; border-radius:10px; font-weight:bold; font-size:0.95rem; }
+        .cart-footer { padding:8px 10px 10px; background:#f8fafc; border-top:2px solid #e2e8f0; flex-shrink:0; }
+        .total-row { display:flex; justify-content:space-between; font-size:1.08rem; font-weight:800; margin-bottom:7px; color:var(--dark); }
+        .btn-pay { width:100%; padding:10px; background:var(--success); color:#fff; border:none; border-radius:10px; font-weight:bold; font-size:0.92rem; }
         .btn-pay:disabled { background:#cbd5e1; cursor:not-allowed; }
 
         /* ADMIN */
@@ -91,12 +91,13 @@
         .nota-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1; flex-wrap:wrap; }
         .nota-item-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:0.78rem; }
         .nota-item-row:last-child { border-bottom:none; padding-bottom:0; }
+        .nota-item-row.hit { background:#fef9c3; padding:5px 6px; border-radius:6px; }
         .btn-ref { background:#fee2e2; color:var(--danger); border:1px solid #fecaca; border-radius:6px; padding:4px 8px; font-size:0.7rem; font-weight:bold; white-space:nowrap; }
 
         /* MODAL & FORMS */
         .modal { position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:1000; display:none; align-items:center; justify-content:center; padding:12px; }
         .modal-content { background:#fff; width:100%; max-width:480px; border-radius:14px; padding:16px; max-height:90vh; overflow-y:auto; }
-        .modal-content.wide { max-width:720px; }
+        .modal-content.wide { max-width:760px; }
         .fg { margin-bottom:9px; }
         .fg label { display:block; font-size:0.74rem; font-weight:bold; margin-bottom:3px; color:#475569; }
         .fg input, .fg select, .po-card input, .po-card select { width:100%; padding:8px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; background:#fff; }
@@ -110,11 +111,19 @@
         .pm-btn.active { border-color:var(--primary); background:#eff6ff; color:var(--primary); }
         .quick-cash { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:7px; }
         .qc-btn { padding:7px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-weight:bold; }
+        .print-opt { display:none; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 10px; border-radius:8px; margin-bottom:10px; font-size:0.82rem; font-weight:bold; color:#1e3a8a; cursor:pointer; }
+        .print-opt input { width:17px; height:17px; accent-color:var(--primary); }
         .btn-sm { border:none; border-radius:7px; padding:6px 10px; font-size:0.73rem; font-weight:bold; color:#fff; }
+        .pdf-preview-box { border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#fff; overflow-x:auto; max-height:56vh; overflow-y:auto; font-size:0.76rem; }
+        .pdf-table { width:100%; border-collapse:collapse; margin:6px 0 14px; }
+        .pdf-table th, .pdf-table td { border:1px solid #cbd5e1; padding:5px 7px; text-align:left; }
+        .pdf-table th { background:#f1f5f9; }
+        .tr-r { text-align:right !important; }
 
         @media (max-width:768px) {
-            .main-view { flex-direction:column; }
-            .pos-right { min-width:100%; }
+            .main-view { flex-direction:column; padding:6px 8px; gap:6px; }
+            .pos-left { flex:0.95; }
+            .pos-right { flex:1.25; min-width:100%; }
             .prod-grid { grid-template-columns:repeat(2,1fr); }
             .po-top { grid-template-columns:1fr; }
             .batch-row { grid-template-columns:1fr 1fr; }
@@ -125,16 +134,13 @@
             body.print-receipt #receipt-area { position:fixed; left:0; top:0; width:58mm; padding:2mm; font-family:'Courier New',monospace; font-size:10px; line-height:1.25; color:#000; background:#fff; }
             body.print-report #pdf-report-area, body.print-report #pdf-report-area * { visibility:visible; }
             body.print-report #pdf-report-area { position:absolute; left:0; top:0; width:100%; padding:14mm; font-size:10.5px; color:#0f172a; background:#fff; }
-            .pdf-table { width:100%; border-collapse:collapse; margin:6px 0 14px; }
-            .pdf-table th, .pdf-table td { border:1px solid #cbd5e1; padding:5px 7px; text-align:left; }
-            .pdf-table th { background:#f1f5f9; }
             .pdf-table tr { break-inside:avoid; }
-            .tr-r { text-align:right !important; }
         }
     </style>
 </head>
 <body class="print-receipt">
-<!-- LOGIN -->
+
+    <!-- LOGIN -->
     <div id="login-screen">
         <div style="font-size:2.2rem;">🛍️</div>
         <h2 style="letter-spacing:1px;">MAHAKARYA POS</h2>
@@ -168,9 +174,9 @@
                 <input type="text" id="search-input" placeholder="Scan barcode atau ketik urutan nama/ukuran..." onkeyup="handleSearchKey(event)">
                 <button type="button" id="clear-search-btn" class="clear-x" onclick="clearSearch()" title="Hapus pencarian">✕</button>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#64748b; flex-wrap:wrap; gap:6px;">
-                <span>💡 Scan barcode langsung masuk keranjang; ketik manual memunculkan hasil sesuai urutan kata.</span>
-                <select id="barcode-mode" onchange="localStorage.setItem('mk_barcode_mode', this.value)" style="border:1px solid #cbd5e1; border-radius:6px; padding:3px 6px; font-size:0.7rem; font-weight:bold; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:#64748b; flex-wrap:wrap; gap:4px; flex-shrink:0;">
+                <span>💡 Scan barcode langsung masuk; ketik manual saring urutan kata.</span>
+                <select id="barcode-mode" onchange="localStorage.setItem('mk_barcode_mode', this.value)" style="border:1px solid #cbd5e1; border-radius:6px; padding:2px 6px; font-size:0.68rem; font-weight:bold; background:#fff;">
                     <option value="weight">Barcode Timbang: Berat (Gram)</option>
                     <option value="price">Barcode Timbang: Harga (Rupiah)</option>
                 </select>
@@ -179,7 +185,7 @@
         </div>
 
         <div class="pos-right">
-            <div style="padding:9px 12px; background:#f1f5f9; font-weight:bold; display:flex; justify-content:space-between; font-size:0.86rem;">
+            <div style="padding:7px 12px; background:#f1f5f9; font-weight:bold; display:flex; justify-content:space-between; font-size:0.84rem; flex-shrink:0;">
                 <span>KERANJANG</span>
                 <button onclick="cart=[]; renderCart();" style="font-size:0.7rem; color:var(--danger); background:none; border:none; font-weight:bold;">RESET</button>
             </div>
@@ -190,8 +196,7 @@
             </div>
         </div>
     </div>
-
-    <!-- ADMIN VIEW -->
+     <!-- ADMIN VIEW -->
     <div id="view-admin" class="main-view">
         <div class="admin-container">
             <div class="card">
@@ -201,13 +206,13 @@
                         <small style="color:#64748b; font-size:0.72rem;" id="active-period-label">Hari Ini</small>
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn-sm" style="background:var(--success);" onclick="exportPDFReport()">📄 PDF Presentasi</button>
+                        <button class="btn-sm" style="background:var(--success);" onclick="openPDFPreviewModal()">📄 PDF Presentasi</button>
                         <button class="btn-sm" style="background:#0284c7;" onclick="sendReportToTelegram(false)">✈️ Telegram</button>
                         <button class="btn-sm" style="background:var(--primary);" onclick="forceSync()">🔄 Sync</button>
                     </div>
                 </div>
                 <div class="filter-row">
-                    <select id="date-preset-select" onchange="applyDatePreset()">
+                    <select id="date-preset-select" onchange="showAllSales=false; applyDatePreset()">
                         <option value="today" selected>Hari Ini</option>
                         <option value="this_week">Minggu Ini (Senin – Minggu)</option>
                         <option value="last_week">Minggu Kemarin (Senin – Minggu)</option>
@@ -219,9 +224,9 @@
                         <option value="custom">Kustom (Dari – Sampai)</option>
                     </select>
                     <label style="font-size:0.74rem; color:#64748b;">Dari:</label>
-                    <input type="date" id="filter-date-from" onchange="$('date-preset-select').value='custom'; renderAdmin();">
+                    <input type="date" id="filter-date-from" onchange="$('date-preset-select').value='custom'; showAllSales=false; renderAdmin();">
                     <label style="font-size:0.74rem; color:#64748b;">Sampai:</label>
-                    <input type="date" id="filter-date-to" onchange="$('date-preset-select').value='custom'; renderAdmin();">
+                    <input type="date" id="filter-date-to" onchange="$('date-preset-select').value='custom'; showAllSales=false; renderAdmin();">
                 </div>
             </div>
 
@@ -233,11 +238,15 @@
                 <div class="stat-box" style="border-left-color:var(--success);"><small style="color:#64748b; font-size:0.68rem;">LABA BERSIH</small><h3 id="stat-profit" style="color:var(--success); font-size:0.98rem;">Rp 0</h3></div>
             </div>
 
-            <!-- RINCIAN PENJUALAN & OMSET PER NOTA + REFUND PER ITEM -->
+            <!-- RINCIAN PENJUALAN & OMSET PER NOTA (3 TERBARU + PENCARIAN PER PERIODE) -->
             <div class="card">
-                <div>
+                <div style="margin-bottom:6px;">
                     <h3 style="font-size:0.96rem;">🧾 Rincian Penjualan & Omset (Per Nota)</h3>
-                    <small style="color:#64748b; font-size:0.71rem;">Rincian item terjual per nomor nota beserta tombol refund per masing-masing item.</small>
+                    <small style="color:#64748b; font-size:0.71rem;">Menampilkan 3 nota terbaru pada periode aktif & pencarian nomor nota / nama barang.</small>
+                </div>
+                <div class="search-bar" style="margin-bottom:4px;">
+                    <input type="text" id="admin-search-sales" placeholder="Cari no. nota, nama barang, atau pelanggan di periode ini..." onkeyup="debounce(renderAdmin, 90)" style="padding:7px 32px 7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.82rem;">
+                    <button type="button" id="clear-sales-search" class="clear-x" style="width:20px;height:20px;font-size:0.7rem;" onclick="$('admin-search-sales').value=''; renderAdmin();">✕</button>
                 </div>
                 <div id="admin-sales-list"></div>
                 <button id="btn-toggle-sales" class="toggle-more-btn" style="display:none;" onclick="showAllSales=!showAllSales; renderAdmin();"></button>
@@ -302,6 +311,22 @@
     </div>
 
     <!-- MODALS -->
+    <div class="modal" id="modal-pdf-preview"><div class="modal-content wide">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+            <h3>📄 Pratinjau & Print Laporan</h3>
+            <button onclick="closeModal('modal-pdf-preview')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:9px;">
+            <button class="pm-btn active" id="pdf-mode-full" onclick="setPDFPreviewMode('full')">📋 Lihat Seluruhnya</button>
+            <button class="pm-btn" id="pdf-mode-sold" onclick="setPDFPreviewMode('sold')">🛒 Hanya Barang Terjual Saja</button>
+        </div>
+        <div id="pdf-preview-body" class="pdf-preview-box"></div>
+        <div class="grid-2" style="margin-top:10px;">
+            <button onclick="closeModal('modal-pdf-preview')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">TUTUP</button>
+            <button onclick="printSelectedReport()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">🖨️ PRINT / SIMPAN PDF</button>
+        </div>
+    </div></div>
+
     <div class="modal" id="modal-weigh"><div class="modal-content">
         <h3 id="weigh-prod-name">Produk Timbang</h3>
         <p id="weigh-prod-rate" style="font-size:0.83rem; color:var(--primary); font-weight:bold; margin-bottom:10px;"></p>
@@ -324,6 +349,7 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
+
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
         <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Ketik urutan kata (misal: <b>pp</b>) untuk menyaring semua varian ukuran, lalu isi jumlah masuk, HPP, dan tanggal exp per batch.</p>
@@ -344,7 +370,6 @@
         <div class="fg"><label>Alasan Susut</label><input id="sl-note" placeholder="Kemasan sobek / rusak"></div>
         <div class="grid-2"><button onclick="closeModal('modal-stocklog')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveStockLog()" style="padding:10px; background:var(--danger); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN SUSUT</button></div>
     </div></div>
-
     <div class="modal" id="modal-checkout"><div class="modal-content">
         <h3 style="margin-bottom:9px;">Pembayaran</h3>
         <div style="background:#f8fafc; padding:9px; border-radius:9px; margin-bottom:9px; text-align:center;"><small style="color:#64748b;">TOTAL TAGIHAN</small><h2 id="pay-total-display" style="font-size:1.6rem;">Rp 0</h2></div>
@@ -368,8 +393,12 @@
         <div id="underpaid-box" style="display:none; background:#fffbeb; border:1px solid #f59e0b; padding:8px 10px; border-radius:8px; margin-bottom:9px;">
             <p style="font-size:0.74rem; color:#b45309; font-weight:bold;">⚠️ Nominal Kurang! Transaksi akan dicatat ke Daftar Belum Bayar.</p>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:bold;"><span id="change-label">Kembalian:</span><span id="pay-change" style="color:var(--success);">Rp 0</span></div>
-        <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:9px; font-weight:bold;"><span id="change-label">Kembalian:</span><span id="pay-change" style="color:var(--success);">Rp 0</span></div>
+        <label id="opt-print-checkout" class="print-opt">
+            <input type="checkbox" id="chk-print-checkout" checked onchange="$('btn-finish-pay').innerText = this.checked ? 'SELESAI & CETAK' : 'SIMPAN TRANSAKSI'">
+            <span>🖨️ Cetak Nota / Struk</span>
+        </label>
+        <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-pay" onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
     </div></div>
 
     <div class="modal" id="modal-pending"><div class="modal-content wide">
@@ -394,8 +423,12 @@
                 <button class="qc-btn" style="color:var(--danger);" onclick="$('settle-amount').value=''; calcSettleChange();">Clear</button>
             </div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:bold;"><span id="settle-status-label">Sisa Kurang:</span><span id="settle-rem-display">Rp 0</span></div>
-        <div class="grid-2"><button onclick="closeModal('modal-settle')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="processSettle()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN & CETAK</button></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:9px; font-weight:bold;"><span id="settle-status-label">Sisa Kurang:</span><span id="settle-rem-display">Rp 0</span></div>
+        <label id="opt-print-settle" class="print-opt">
+            <input type="checkbox" id="chk-print-settle" checked onchange="$('btn-finish-settle').innerText = this.checked ? 'SIMPAN & CETAK' : 'SIMPAN PELUNASAN'">
+            <span>🖨️ Cetak Nota / Struk</span>
+        </label>
+        <div class="grid-2"><button onclick="closeModal('modal-settle')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-settle" onclick="processSettle()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN & CETAK</button></div>
     </div></div>
 
     <div class="modal" id="modal-prod"><div class="modal-content">
@@ -426,7 +459,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "";   // Isi Token Bot Telegram Owner
         const TG_CHAT_ID = ""; // Isi Chat ID Telegram Owner
-        const SCHEMA_VER = "v9.9.3", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 15;
+        const SCHEMA_VER = "v9.9.3", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -462,7 +495,7 @@
         let currentPin = "", activeSession = null, cart = [], isSyncing = false, lastKeystrokeTime = 0;
         let payState = { pay: { method: 'TUNAI', bank: 'BCA' }, settle: { method: 'TUNAI', bank: 'BCA' } };
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
-        let showAllExp = false, showAllInv = false, showAllSales = false;
+        let showAllExp = false, showAllInv = false, showAllSales = false, pdfPreviewMode = 'full';
 
         $('barcode-mode').value = localStorage.getItem('mk_barcode_mode') || 'weight';
         $('numpad').innerHTML = ['1','2','3','4','5','6','7','8','9','HAPUS','0','MASUK'].map(k =>
@@ -720,6 +753,7 @@
             stockLogs = stockLogs.filter(l => daysBetween(ensureRecordDateStr(l), today) <= REPORT_MAX_DAYS);
             returnLogs = returnLogs.filter(r => daysBetween(ensureRecordDateStr(r), today) <= REPORT_MAX_DAYS);
         }
+
         // --- 5. LOGIN PIN & PENGATURAN AKUN ---
         function pressPin(n) { if (currentPin.length < 6) { currentPin += n; updateDots(); } }
         function clearPin() { currentPin = ""; updateDots(); }
@@ -759,7 +793,6 @@
             $(`view-${tab}`).classList.add('active'); el?.classList.add('active');
             if (tab === 'admin') applyDatePreset();
         }
-
         // --- 6. TELEGRAM & OTOMATIS AKHIR TAHUN / KADALUARSA ---
         const sendTelegram = text => (!navigator.onLine || !TG_TOKEN || !TG_CHAT_ID) ? Promise.resolve(false) :
             fetchTO(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT_ID, text }) }).then(r => r.ok).catch(() => false);
@@ -776,7 +809,7 @@
             const f2 = isAutoYear ? `${yr}-12-31` : (toStr || formatLocalDate());
             const lbl = isAutoYear ? `Rekap Tahunan ${yr} (1 Jan – 31 Des)` : label;
             const rep = computePeriodData(f1, f2);
-            const blob = new Blob([buildPrintableReportHTML(f1, f2, lbl)], { type: 'text/html' });
+            const blob = new Blob([buildPrintableReportHTML(f1, f2, lbl, false)], { type: 'text/html' });
             const fname = `Laporan-Mahakarya-${f1}-sd-${f2}.html`;
 
             if (!TG_TOKEN || !TG_CHAT_ID) {
@@ -799,7 +832,7 @@
             const prevY = new Date().getFullYear() - 1, key = String(prevY);
             if (sentYearReports[key]) return;
             if (![sales, stockLogs, returnLogs].some(arr => arr.some(x => ensureRecordDateStr(x).startsWith(`${prevY}-`)))) return;
-            downloadBlob(new Blob([buildPrintableReportHTML(`${prevY}-01-01`, `${prevY}-12-31`, `Rekap Tahunan ${prevY}`)], { type: 'text/html' }), `Laporan-Akhir-Tahun-${prevY}.html`);
+            downloadBlob(new Blob([buildPrintableReportHTML(`${prevY}-01-01`, `${prevY}-12-31`, `Rekap Tahunan ${prevY}`, false)], { type: 'text/html' }), `Laporan-Akhir-Tahun-${prevY}.html`);
             const ok = await sendReportToTelegram(true, prevY);
             if (ok || !TG_TOKEN) { sentYearReports[key] = new Date().toISOString(); saveLocal(); enqueueSync('settings/yearEndReports', sentYearReports, 'object'); }
         }
@@ -873,7 +906,7 @@
             const rawVal = $('search-input').value, q = rawVal.trim().toLowerCase(), grid = $('catalog-grid');
             $('clear-search-btn').style.display = rawVal ? 'flex' : 'none';
             if (!q) {
-                grid.innerHTML = `<div class="empty-hint"><div style="font-size:1.3rem;margin-bottom:4px;">📦</div><b>Siap scan barcode atau cari manual.</b><br>Ketik urutan nama/ukuran (contoh: <b>pp</b> atau <b>sp k</b>).</div>`;
+                grid.innerHTML = `<div class="empty-hint">📦 <b>Siap scan barcode atau cari manual</b> (misal: <b>pp</b> / <b>sp k</b>)</div>`;
                 return;
             }
             const list = products.map(p => ({ p, s: scoreMatch(p, q) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s || a.p.name.localeCompare(b.p.name));
@@ -985,6 +1018,10 @@
             cart = cart.filter(c => c.qty > 0);
             renderCart();
             if (!cart.length) return;
+            const isAdmin = activeSession?.role === 'ADMIN';
+            $('opt-print-checkout').style.display = isAdmin ? 'flex' : 'none';
+            $('chk-print-checkout').checked = true;
+            $('btn-finish-pay').innerText = 'SELESAI & CETAK';
             $('pay-total-display').innerText = fmtRp(getCartTotal());
             $('pay-input').value = $('cust-name').value = '';
             setMethod('pay', 'TUNAI'); calcChange(); $('modal-checkout').style.display = 'flex';
@@ -1003,6 +1040,7 @@
         function processTransaction() {
             const total = getCartTotal(), paid = Number($('pay-input').value) || 0, diff = paid - total;
             const cust = $('cust-name').value.trim();
+            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-checkout').checked;
             const method = payState.pay.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.pay.bank})`;
             const cashier = activeSession?.name || 'Kasir', now = new Date(), dateStr = formatLocalDate(now);
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -1018,13 +1056,14 @@
                 const id = "KB-" + Date.now().toString().slice(-6);
                 const pend = { id, timestamp: Date.now(), updatedAt: Date.now(), dateStr, timeStr, cashier, customer: cust, items: cart.map(c => ({ ...c })), total, paid, remaining: Math.abs(diff), history: [{ date: `${dateStr} ${timeStr}`, amount: paid, method, cashier, note: `Awal nota ${id}` }] };
                 pendingTx.push(pend); saveLocal(); enqueueSync('pending', pend);
-                printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: cart, total, paid, change: 0, remaining: Math.abs(diff), method, customer: cust, isPending: true });
+                if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: cart, total, paid, change: 0, remaining: Math.abs(diff), method, customer: cust, isPending: true });
                 alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
             } else {
                 const cost = cart.reduce((s, i) => s + Math.round((i.cost || 0) * i.qty), 0), id = "TRX-" + Date.now().toString().slice(-6);
                 const sale = { id, timestamp: Date.now(), updatedAt: Date.now(), dateStr, timeStr, cashier, customer: cust, items: cart.map(c => ({ ...c })), total, cost, profit: total - cost, paid, change: diff, method };
                 sales.unshift(sale); saveLocal(); enqueueSync('sales', sale);
-                printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: cart, total, paid, change: diff, method });
+                if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: cart, total, paid, change: diff, method });
+                else alert(`Transaksi ${id} tersimpan tanpa cetak nota.`);
             }
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-checkout');
         }
@@ -1064,6 +1103,10 @@
         function openSettleModal(custKey) {
             activeSettleCustomer = getGroupedPending().find(g => g.key === custKey);
             if (!activeSettleCustomer) return;
+            const isAdmin = activeSession?.role === 'ADMIN';
+            $('opt-print-settle').style.display = isAdmin ? 'flex' : 'none';
+            $('chk-print-settle').checked = true;
+            $('btn-finish-settle').innerText = 'SIMPAN & CETAK';
             $('settle-info').innerHTML = `<b>Pelanggan:</b> ${esc(activeSettleCustomer.customerName)}<br><b>Nota:</b> ${activeSettleCustomer.txs.map(t => esc(t.id)).join(', ')}<br><b style="color:var(--danger);">Sisa Tagihan: ${fmtRp(activeSettleCustomer.totalRemaining)}</b>`;
             $('settle-amount').value = activeSettleCustomer.totalRemaining;
             setMethod('settle', 'TUNAI'); calcSettleChange(); closeModal('modal-pending'); $('modal-settle').style.display = 'flex';
@@ -1079,6 +1122,7 @@
             if (!activeSettleCustomer) return;
             const pay = Number($('settle-amount').value) || 0;
             if (pay <= 0) return alert("Masukkan nominal bayar!");
+            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-settle').checked;
             const method = payState.settle.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.settle.bank})`;
             const cashier = activeSession?.name || 'Kasir', now = new Date(), dateStr = formatLocalDate(now);
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -1094,7 +1138,7 @@
                 sales.unshift(sale);
                 pendingTx = pendingTx.filter(p => p.customer.trim().toLowerCase() !== activeSettleCustomer.key);
                 saveLocal(); enqueueSync('sales', sale);
-                printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: combinedItems, total: sale.total, paid: sale.paid, change, method, customer: activeSettleCustomer.customerName, isSettled: true });
+                if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: combinedItems, total: sale.total, paid: sale.paid, change, method, customer: activeSettleCustomer.customerName, isSettled: true });
                 alert(`Tagihan ${activeSettleCustomer.customerName} LUNAS!`);
             } else {
                 let remPay = pay;
@@ -1107,7 +1151,7 @@
                 }
                 saveLocal();
                 const newRem = activeSettleCustomer.totalRemaining - pay;
-                printReceipt({ id: "CCL-" + Date.now().toString().slice(-5), date: now.toLocaleString('id-ID'), cashier, items: combinedItems, total: activeSettleCustomer.totalBill, paid: activeSettleCustomer.totalPaid + pay, change: 0, remaining: newRem, method, customer: activeSettleCustomer.customerName, isPending: true });
+                if (doPrint) printReceipt({ id: "CCL-" + Date.now().toString().slice(-5), date: now.toLocaleString('id-ID'), cashier, items: combinedItems, total: activeSettleCustomer.totalBill, paid: activeSettleCustomer.totalPaid + pay, change: 0, remaining: newRem, method, customer: activeSettleCustomer.customerName, isPending: true });
                 alert(`Cicilan tersimpan. Sisa: ${fmtRp(newRem)}`);
             }
             updatePendingBadge(); closeModal('modal-settle');
@@ -1210,7 +1254,8 @@
         const inRange = (d, f, t) => (!f || d >= f) && (!t || d <= t);
 
         function computePeriodData(fromStr, toStr) {
-            const fSales = sales.filter(s => !s.refunded && inRange(ensureRecordDateStr(s), fromStr, toStr));
+            const fSales = sales.filter(s => !s.refunded && inRange(ensureRecordDateStr(s), fromStr, toStr))
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             const fLogs = stockLogs.filter(l => inRange(ensureRecordDateStr(l), fromStr, toStr));
             const fReturns = returnLogs.filter(r => inRange(ensureRecordDateStr(r), fromStr, toStr));
             let cash = 0, noncash = 0, modal = 0, profit = 0;
@@ -1231,10 +1276,19 @@
             $('stat-modal').innerText = fmtRp(rep.modal); $('stat-return-cut').innerText = `-${fmtRp(rep.retCut)}`;
             $('stat-profit').innerText = fmtRp(rep.profit);
 
-            // 1. Rincian Penjualan & Omset per Nota + Refund per Item
-            const visibleSales = showAllSales ? rep.fSales : rep.fSales.slice(0, SALES_LIMIT);
+            // 1. Rincian Penjualan & Omset per Nota (Max 3 terbaru + filter periode aktif)
+            const sqRaw = $('admin-search-sales').value, sq = sqRaw.trim().toLowerCase();
+            $('clear-sales-search').style.display = sqRaw ? 'flex' : 'none';
+            const matchedSales = sq ? rep.fSales.filter(s =>
+                String(s.id || '').toLowerCase().includes(sq) ||
+                String(s.customer || '').toLowerCase().includes(sq) ||
+                (s.items || []).some(it => String(it.name || '').toLowerCase().includes(sq))
+            ) : rep.fSales;
+            const salesCap = sq ? 25 : SALES_LIMIT;
+            const visibleSales = showAllSales ? matchedSales : matchedSales.slice(0, salesCap);
+
             $('admin-sales-list').innerHTML = !visibleSales.length
-                ? `<p style="text-align:center;color:#94a3b8;padding:12px;font-size:0.8rem;">Belum ada transaksi pada periode ini.</p>`
+                ? `<p style="text-align:center;color:#94a3b8;padding:12px;font-size:0.8rem;">${sq ? `Tidak ada nota/barang "${esc(sqRaw.trim())}" pada periode ${esc(label)}.` : 'Belum ada transaksi pada periode ini.'}</p>`
                 : visibleSales.map(s => `<div class="nota-card">
                     <div class="nota-head">
                         <div>
@@ -1248,20 +1302,23 @@
                         </div>
                     </div>
                     <div style="margin-top:4px;">
-                        ${(s.items || []).map((it, idx) => `<div class="nota-item-row">
-                            <div>
-                                <b>${esc(it.name)}</b>
-                                <div style="font-size:0.7rem;color:#64748b;">${fmtQty(it.qty, it.unitType)} × ${fmtRp(it.price)} = <b style="color:#0f172a;">${fmtRp(getItemSub(it))}</b></div>
-                            </div>
-                            <button class="btn-ref" data-ref-sale="${esc(s.id)}" data-ref-idx="${idx}">Refund</button>
-                        </div>`).join('') || `<small style="color:#94a3b8;">(Rincian item tidak tersedia pada nota lama)</small>`}
+                        ${(s.items || []).map((it, idx) => {
+                            const isHit = sq && String(it.name || '').toLowerCase().includes(sq);
+                            return `<div class="nota-item-row ${isHit ? 'hit' : ''}">
+                                <div>
+                                    <b>${esc(it.name)}</b>
+                                    <div style="font-size:0.7rem;color:#64748b;">${fmtQty(it.qty, it.unitType)} × ${fmtRp(it.price)} = <b style="color:#0f172a;">${fmtRp(getItemSub(it))}</b></div>
+                                </div>
+                                <button class="btn-ref" data-ref-sale="${esc(s.id)}" data-ref-idx="${idx}">Refund</button>
+                            </div>`;
+                        }).join('') || `<small style="color:#94a3b8;">(Rincian item tidak tersedia pada nota lama)</small>`}
                     </div>
                 </div>`).join('');
 
             const btnSales = $('btn-toggle-sales');
-            if (rep.fSales.length > SALES_LIMIT) {
+            if (matchedSales.length > salesCap) {
                 btnSales.style.display = 'block';
-                btnSales.innerText = showAllSales ? `Ringkas (${SALES_LIMIT} Nota)` : `Tampilkan Semua (${rep.fSales.length} Nota)`;
+                btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
             } else btnSales.style.display = 'none';
 
             // 2. Kontrol Expired (Ringkas max 5 item)
@@ -1416,9 +1473,8 @@
         }
         function deleteProd(id) {
             if (confirm("Hapus barang ini?")) { products = products.filter(x => String(x.id) !== String(id)); saveLocal(); enqueueSync('products', id, 'delete'); renderAdmin(); renderCatalog(); }
-        }
-
-        // --- 14. CETAK STRUK & PDF PRESENTASI ---
+                    }
+        // --- 14. CETAK STRUK & PDF PRESENTASI (LIHAT / PRINT) ---
         function printReceipt(d) {
             document.body.className = 'print-receipt';
             const area = $('receipt-area');
@@ -1436,24 +1492,38 @@
             setTimeout(() => { window.print(); area.style.display = 'none'; }, 250);
         }
 
-        function buildPrintableReportHTML(fromStr, toStr, label) {
+        function buildPrintableReportHTML(fromStr, toStr, label, soldOnly = false) {
             const rep = computePeriodData(fromStr, toStr), map = new Map();
-            products.forEach(p => map.set(p.name, { name: p.name, u: p.unitType, qty: 0, omzet: 0, stock: p.stock }));
+            if (!soldOnly) products.forEach(p => map.set(p.name, { name: p.name, u: p.unitType, qty: 0, omzet: 0, cost: 0, stock: p.stock }));
             rep.fSales.forEach(s => (s.items || []).forEach(i => {
-                const cur = map.get(i.name) || { name: i.name, u: i.unitType, qty: 0, omzet: 0, stock: 0 };
-                cur.qty = Number((cur.qty + (Number(i.qty) || 0)).toFixed(3)); cur.omzet += getItemSub(i); map.set(i.name, cur);
+                const pRef = products.find(x => String(x.id) === String(i.id)) || products.find(x => x.name.toLowerCase() === i.name.toLowerCase());
+                const cur = map.get(i.name) || { name: i.name, u: i.unitType, qty: 0, omzet: 0, cost: 0, stock: pRef ? pRef.stock : 0 };
+                cur.qty = Number((cur.qty + (Number(i.qty) || 0)).toFixed(3));
+                cur.omzet += getItemSub(i);
+                cur.cost += Math.round((Number(i.cost) || 0) * (Number(i.qty) || 0));
+                map.set(i.name, cur);
             }));
             const all = Array.from(map.values());
+            const header = `<div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;">
+                <div><h1 style="font-size:15px;">${soldOnly ? 'REKAP BARANG TERJUAL' : 'LAPORAN PRESENTASI & INVENTORI'}</h1><b style="color:var(--primary);">MAHAKARYA FRESH MART & RETAIL</b></div>
+                <div style="text-align:right;font-size:10px;"><b>${esc(label)}</b> (${fromStr || 'Awal'} s.d. ${toStr || 'Akhir'})<br>Cetak: ${new Date().toLocaleString('id-ID')}</div>
+            </div>
+            <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
+            <tr><td class="tr-r"><b>${fmtRp(rep.cash)}</b></td><td class="tr-r"><b>${fmtRp(rep.noncash)}</b></td><td class="tr-r"><b>${fmtRp(rep.cash + rep.noncash)}</b></td><td class="tr-r">${fmtRp(rep.modal)}</td><td class="tr-r">-${fmtRp(rep.retCut)}</td><td class="tr-r"><b>${fmtRp(rep.profit)}</b></td><td class="tr-r"><b>${fmtRp(rep.piutang)}</b></td></tr></table>`;
+
+            if (soldOnly) {
+                const soldList = all.filter(b => b.qty > 0).sort((a, b) => b.omzet - a.omzet || b.qty - a.qty);
+                const rows = soldList.length ? soldList.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.name)}</td><td class="tr-r">${fmtQty(b.qty, b.u)}</td><td class="tr-r">${fmtRp(b.omzet)}</td><td class="tr-r">${fmtRp(b.omzet - b.cost)}</td><td class="tr-r">${fmtQty(b.stock, b.u)}</td></tr>`).join('')
+                    : `<tr><td colspan="6" style="text-align:center;">Belum ada barang terjual pada periode ini.</td></tr>`;
+                return `${header}<h3>Daftar Barang Terjual (${soldList.length} Item)</h3>
+                <table class="pdf-table"><thead><tr><th>No</th><th>Nama Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Laba</th><th class="tr-r">Sisa Stok</th></tr></thead><tbody>${rows}</tbody></table>`;
+            }
+
             const top20 = [...all].sort((a, b) => b.omzet - a.omzet || b.qty - a.qty).slice(0, 20);
             const slow10 = [...all].sort((a, b) => a.qty - b.qty || a.omzet - b.omzet).slice(0, 10);
             const tblRows = (arr, empty) => arr.length ? arr.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.name)}</td><td class="tr-r">${fmtQty(b.qty, b.u)}</td><td class="tr-r">${fmtRp(b.omzet)}</td><td class="tr-r">${fmtQty(b.stock, b.u)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;">${empty}</td></tr>`;
 
-            return `<div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;">
-                <div><h1 style="font-size:16px;">LAPORAN PRESENTASI & INVENTORI</h1><b style="color:var(--primary);">MAHAKARYA FRESH MART & RETAIL</b></div>
-                <div style="text-align:right;font-size:10px;"><b>${esc(label)}</b> (${fromStr || 'Awal'} s.d. ${toStr || 'Akhir'})<br>Cetak: ${new Date().toLocaleString('id-ID')}</div>
-            </div>
-            <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
-            <tr><td class="tr-r"><b>${fmtRp(rep.cash)}</b></td><td class="tr-r"><b>${fmtRp(rep.noncash)}</b></td><td class="tr-r"><b>${fmtRp(rep.cash + rep.noncash)}</b></td><td class="tr-r">${fmtRp(rep.modal)}</td><td class="tr-r">-${fmtRp(rep.retCut)}</td><td class="tr-r"><b>${fmtRp(rep.profit)}</b></td><td class="tr-r"><b>${fmtRp(rep.piutang)}</b></td></tr></table>
+            return `${header}
             <h3>1. 20 Barang Paling Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Sisa Stok</th></tr></thead><tbody>${tblRows(top20, 'Kosong')}</tbody></table>
             <h3>2. 10 Barang Jarang Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Sisa Stok</th></tr></thead><tbody>${tblRows(slow10, 'Kosong')}</tbody></table>
             <h3>3. Barang Baru / Masuk (PO)</h3><table class="pdf-table"><thead><tr><th>Tanggal</th><th>Barang</th><th class="tr-r">Masuk</th><th>Keterangan</th></tr></thead><tbody>${rep.fLogs.filter(l=>l.type==='MASUK').map(l=>`<tr><td>${ensureRecordDateStr(l)}</td><td>${esc(l.prodName)}</td><td class="tr-r">+${fmtQty(l.qty,l.unitType)}</td><td>${esc(l.note)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">Tidak ada</td></tr>'}</tbody></table>
@@ -1461,10 +1531,22 @@
             <h3>5. Sisa Stok Akhir (Semua Barang)</h3><table class="pdf-table"><thead><tr><th>PLU</th><th>Barang</th><th class="tr-r">Harga</th><th class="tr-r">Sisa Stok Akhir</th></tr></thead><tbody>${products.map(p=>`<tr><td>${esc(p.plu||'-')}</td><td>${esc(p.name)}</td><td class="tr-r">${fmtRp(p.price)}</td><td class="tr-r"><b>${fmtQty(p.stock,p.unitType)}</b></td></tr>`).join('')}</tbody></table>`;
         }
 
-        function exportPDFReport() {
+        function openPDFPreviewModal() {
+            setPDFPreviewMode('full');
+            $('modal-pdf-preview').style.display = 'flex';
+        }
+        function setPDFPreviewMode(mode) {
+            pdfPreviewMode = mode;
+            $('pdf-mode-full').classList.toggle('active', mode === 'full');
+            $('pdf-mode-sold').classList.toggle('active', mode === 'sold');
+            const { fromStr, toStr, label } = getCurrentFilterBounds();
+            $('pdf-preview-body').innerHTML = buildPrintableReportHTML(fromStr, toStr, label, mode === 'sold');
+        }
+        function printSelectedReport() {
             const { fromStr, toStr, label } = getCurrentFilterBounds();
             const area = $('pdf-report-area');
-            area.innerHTML = buildPrintableReportHTML(fromStr, toStr, label);
+            area.innerHTML = buildPrintableReportHTML(fromStr, toStr, label, pdfPreviewMode === 'sold');
+            closeModal('modal-pdf-preview');
             document.body.className = 'print-report'; area.style.display = 'block';
             setTimeout(() => { window.print(); area.style.display = 'none'; document.body.className = 'print-receipt'; }, 250);
         }
