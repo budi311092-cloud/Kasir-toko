@@ -162,7 +162,8 @@
             <button class="tab-btn" style="background:var(--danger); color:#fff;" onclick="logout()">KELUAR</button>
         </div>
     </header>
-     <!-- KASIR VIEW -->
+
+    <!-- KASIR VIEW -->
     <div id="view-kasir" class="main-view active">
         <div class="pos-left">
             <button class="pending-banner" onclick="openPendingModal()">
@@ -195,7 +196,6 @@
             </div>
         </div>
     </div>
-
     <!-- ADMIN VIEW -->
     <div id="view-admin" class="main-view">
         <div class="admin-container">
@@ -308,7 +308,9 @@
                 <div style="margin-top:8px; text-align:right;"><button class="btn-sm" style="background:var(--primary); padding:8px 13px;" onclick="saveAccountSettings()">Simpan Nama & PIN ke Cloud</button></div>
             </div>
         </div>
-      <!-- MODALS -->
+    </div>
+
+    <!-- MODALS -->
     <div class="modal" id="modal-pdf-preview"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
             <h3>📄 Pratinjau & Print Laporan</h3>
@@ -350,7 +352,7 @@
 
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
-        <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Ketik urutan kata (misal: <b>pp</b>) untuk menyaring semua varian ukuran, lalu isi jumlah masuk, HPP, dan tanggal exp per batch.</p>
+        <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
         <div class="grid-2" style="margin-bottom:9px;">
             <div class="fg" style="margin:0;"><label>Tanggal PO / Kulakan</label><input type="date" id="po-date"></div>
             <div class="fg" style="margin:0;"><label>Catatan / Supplier (Opsional)</label><input id="po-note" placeholder="Contoh: Grosir Plastik"></div>
@@ -399,7 +401,6 @@
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-pay" onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
     </div></div>
-
     <div class="modal" id="modal-pending"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;"><h3>Daftar Belum Bayar / Kurang Bayar</h3><button onclick="closeModal('modal-pending')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button></div>
         <div id="pending-list" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -450,7 +451,7 @@
 
     <div id="receipt-area" style="display:none;"></div>
     <div id="pdf-report-area" style="display:none;"></div>
-        </div>
+
     <script>
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
@@ -458,7 +459,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "";   // Isi Token Bot Telegram Owner
         const TG_CHAT_ID = ""; // Isi Chat ID Telegram Owner
-        const SCHEMA_VER = "v9.9.3", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
+        const SCHEMA_VER = "v9.9.4", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -502,8 +503,7 @@
             k === 'MASUK' ? `<button class="num-btn" style="background:var(--primary);font-size:0.86rem;" onclick="checkPin()">MASUK</button>` :
             `<button class="num-btn" onclick="pressPin('${k}')">${k}</button>`
         ).join('');
-
-        // --- 2. TANGGAL LOKAL (WIB) & BATCH KADALUARSA ---
+        // --- 2. TANGGAL LOKAL (WIB) & BATCH HPP / KADALUARSA ---
         const formatLocalDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const addDaysToDateStr = (dateStr, days) => { const [y, m, d] = dateStr.split('-').map(Number); return formatLocalDate(new Date(y, m - 1, d + days, 12)); };
 
@@ -525,34 +525,55 @@
             return Math.round((new Date(y2, m2 - 1, d2, 12) - new Date(y1, m1 - 1, d1, 12)) / 86400000);
         };
 
+        const sortBatches = arr => arr.sort((a, b) => (a.expiryDate && b.expiryDate) ? a.expiryDate.localeCompare(b.expiryDate) : 0);
+        function syncProductActiveCost(p) {
+            normalizeProductBatches(p);
+            if (p.batches.length) {
+                sortBatches(p.batches);
+                p.cost = Number(p.batches[0].cost ?? p.cost) || 0;
+            }
+        }
         function normalizeProductBatches(p) {
+            const defCost = Number(p.cost) || 0;
             if (!Array.isArray(p.batches)) {
                 const exp = normalizeDateStr(p.tanggalExp || p.expiryDate || '', false);
-                p.batches = Number(p.stock) > 0 && exp ? [{ id: "B-" + p.id, qty: Number(p.stock), expiryDate: exp, batasRetur: normalizeDateStr(p.batasRetur || '', false), alertDays: p.alertDays ?? 90 }] : [];
+                p.batches = Number(p.stock) > 0 && exp ? [{ id: "B-" + p.id, qty: Number(p.stock), cost: defCost, expiryDate: exp, batasRetur: normalizeDateStr(p.batasRetur || '', false), alertDays: p.alertDays ?? 90 }] : [];
+            } else {
+                p.batches.forEach(b => { if (b.cost === undefined || b.cost === null) b.cost = defCost; });
             }
             return p;
         }
         function consumeBatchesFEFO(p, qty) {
             normalizeProductBatches(p);
-            let rem = Number(qty) || 0;
-            if (rem <= 0 || !p.batches.length) return;
-            const sorted = [...p.batches].sort((a, b) => !a.expiryDate ? 1 : !b.expiryDate ? -1 : a.expiryDate.localeCompare(b.expiryDate));
-            for (const b of sorted) {
-                if (rem <= 0) break;
-                const take = Math.min(Number(b.qty) || 0, rem);
-                b.qty = Number(((Number(b.qty) || 0) - take).toFixed(3));
-                rem = Number((rem - take).toFixed(3));
+            let rem = Number(qty) || 0, totalCost = 0;
+            const fallbackCost = Number(p.cost) || 0;
+            if (rem <= 0) return 0;
+            if (p.batches.length) {
+                sortBatches(p.batches);
+                for (const b of p.batches) {
+                    if (rem <= 0) break;
+                    const bQty = Number(b.qty) || 0;
+                    const take = Math.min(bQty, rem);
+                    totalCost += take * (Number(b.cost ?? fallbackCost) || 0);
+                    b.qty = Number((bQty - take).toFixed(3));
+                    rem = Number((rem - take).toFixed(3));
+                }
+                p.batches = p.batches.filter(b => Number(b.qty) > 0.0001);
+                syncProductActiveCost(p);
             }
-            p.batches = sorted.filter(b => Number(b.qty) > 0.0001);
+            if (rem > 0) totalCost += rem * fallbackCost;
+            return Math.round(totalCost);
         }
-        function returnBatchStock(p, qty, expiryDate = "", alertDays = 90, batasRetur = "") {
+        function returnBatchStock(p, qty, expiryDate = "", alertDays = 90, batasRetur = "", cost = null) {
             normalizeProductBatches(p);
             const add = Number(qty) || 0;
             if (add <= 0) return;
             const exp = normalizeDateStr(expiryDate, false);
-            const ex = p.batches.find(b => (b.expiryDate || "") === exp);
+            const batchCost = cost !== null && !isNaN(Number(cost)) ? Number(cost) : (Number(p.cost) || 0);
+            const ex = p.batches.find(b => (b.expiryDate || "") === exp && Number(b.cost ?? batchCost) === batchCost);
             if (ex) ex.qty = Number(((Number(ex.qty) || 0) + add).toFixed(3));
-            else p.batches.push({ id: "B-" + Date.now() + "-" + Math.floor(Math.random() * 999), qty: add, expiryDate: exp, batasRetur: normalizeDateStr(batasRetur, false), alertDays });
+            else p.batches.push({ id: "B-" + Date.now() + "-" + Math.floor(Math.random() * 999), qty: add, cost: batchCost, expiryDate: exp, batasRetur: normalizeDateStr(batasRetur, false), alertDays });
+            syncProductActiveCost(p);
         }
 
         // --- 3. PEMETAAN DATABASE FIREBASE (pos_produk, pos_laporan, pos_expired) ---
@@ -634,7 +655,7 @@
                 const bId = "LEG-" + String(raw.id ?? key);
                 const ex = prod.batches.find(b => String(b.id) === bId || (b.expiryDate === expDate && Number(b.qty) === bQty));
                 if (ex) { ex.expiryDate = expDate; ex.batasRetur = batasRetur; ex.alertDays = alertDays; }
-                else prod.batches.push({ id: bId, qty: bQty, expiryDate: expDate, batasRetur, alertDays });
+                else prod.batches.push({ id: bId, qty: bQty, cost: Number(prod.cost) || 0, expiryDate: expDate, batasRetur, alertDays });
             });
         }
         // --- 4. FIREBASE CLOUD SYNC ---
@@ -793,7 +814,6 @@
             $(`view-${tab}`).classList.add('active'); el?.classList.add('active');
             if (tab === 'admin') applyDatePreset();
         }
-
         // --- 6. TELEGRAM & OTOMATIS AKHIR TAHUN / KADALUARSA ---
         const sendTelegram = text => (!navigator.onLine || !TG_TOKEN || !TG_CHAT_ID) ? Promise.resolve(false) :
             fetchTO(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT_ID, text }) }).then(r => r.ok).catch(() => false);
@@ -862,6 +882,7 @@
                 saveLocal(); if (manual) alert("Pengingat kadaluarsa terkirim ke Telegram!");
             } else if (manual) alert("Gagal mengirim pengingat kadaluarsa.");
         }
+
         // --- 7. PENCARIAN URUTAN KATA & KASIR ---
         const scoreMatch = (p, q) => {
             const n = (p.name || '').toLowerCase(), plu = (p.plu || '').toLowerCase();
@@ -928,7 +949,6 @@
                 if (p) { p.unitType === 'kg' ? openWeighModal(p) : addToCart(p); clearSearch(); }
             });
         }
-
         // --- 8. KERANJANG & TIMBANG ---
         function openWeighModal(p) {
             activeWeighProd = p;
@@ -1004,6 +1024,7 @@
             $('cart-total').innerText = fmtRp(getCartTotal());
             $('btn-checkout').disabled = !cart.some(c => c.qty > 0);
         }
+
         // --- 9. CHECKOUT & BILL BELUM BAYAR ---
         function setMethod(ctx, m) {
             payState[ctx].method = m;
@@ -1052,9 +1073,19 @@
 
             if (diff < 0 && !cust) { $('cust-name').focus(); return alert("Masukkan Nama Pelanggan untuk Kurang Bayar!"); }
 
+            let totalSaleCost = 0;
             cart.forEach(it => {
                 const p = products.find(x => String(x.id) === String(it.id));
-                if (p) { p.stock = Number((p.stock - it.qty).toFixed(3)); consumeBatchesFEFO(p, it.qty); p.updatedAt = Date.now(); enqueueSync('products', p); }
+                if (p) {
+                    p.stock = Number((p.stock - it.qty).toFixed(3));
+                    const itemCostTotal = consumeBatchesFEFO(p, it.qty);
+                    it.cost = it.qty > 0 ? Number((itemCostTotal / it.qty).toFixed(2)) : (Number(p.cost) || 0);
+                    totalSaleCost += itemCostTotal;
+                    p.updatedAt = Date.now();
+                    enqueueSync('products', p);
+                } else {
+                    totalSaleCost += Math.round((Number(it.cost) || 0) * it.qty);
+                }
             });
 
             if (diff < 0) {
@@ -1064,7 +1095,7 @@
                 if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: cart, total, paid, change: 0, remaining: Math.abs(diff), method, customer: cust, isPending: true });
                 alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
             } else {
-                const cost = cart.reduce((s, i) => s + Math.round((i.cost || 0) * i.qty), 0), id = "TRX-" + Date.now().toString().slice(-6);
+                const cost = Math.round(totalSaleCost), id = "TRX-" + Date.now().toString().slice(-6);
                 const sale = { id, timestamp: Date.now(), updatedAt: Date.now(), dateStr, timeStr, cashier, customer: cust, items: cart.map(c => ({ ...c })), total, cost, profit: total - cost, paid, change: diff, method };
                 sales.unshift(sale); saveLocal(); enqueueSync('sales', sale);
                 if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: cart, total, paid, change: diff, method });
@@ -1072,7 +1103,6 @@
             }
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-checkout');
         }
-
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1162,6 +1192,7 @@
             }
             updatePendingBadge(); closeModal('modal-settle');
         }
+
         // --- 11. PO CEPAT & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1204,18 +1235,31 @@
                 const p = products.find(x => String(x.id) === card.querySelector('.po-prod').value);
                 const qty = Number(card.querySelector('.po-qty').value) || 0, cost = Number(card.querySelector('.po-cost').value);
                 if (!p || qty <= 0) return;
-                p.stock = Number((Number(p.stock) + qty).toFixed(3));
-                if (!isNaN(cost) && cost >= 0) p.cost = cost;
-                p.updatedAt = Date.now();
+                const prevStock = Math.max(0, Number(p.stock) || 0), oldCost = Number(p.cost) || 0;
+                const newCost = (!isNaN(cost) && cost >= 0) ? cost : oldCost;
+                normalizeProductBatches(p);
+                const trackedQty = p.batches.reduce((s, b) => s + (Number(b.qty) || 0), 0);
+                if (prevStock > trackedQty + 0.0001) {
+                    p.batches.unshift({ id: `B-OLD-${Date.now()}-${i}`, qty: Number((prevStock - trackedQty).toFixed(3)), cost: oldCost, expiryDate: '', batasRetur: '', alertDays: 90 });
+                }
                 const bNotes = [];
+                let batchedIn = 0;
                 card.querySelectorAll('.batch-row').forEach(br => {
                     const bq = Number(br.querySelector('.b-qty').value) || 0, be = br.querySelector('.b-exp').value || '', ba = Number(br.querySelector('.b-alert').value) || 90;
                     if (bq > 0) {
-                        returnBatchStock(p, bq, be, ba, be ? addDaysToDateStr(be, -ba) : '');
+                        returnBatchStock(p, bq, be, ba, be ? addDaysToDateStr(be, -ba) : '', newCost);
+                        batchedIn = Number((batchedIn + bq).toFixed(3));
                         bNotes.push(`${fmtQty(bq, p.unitType)} exp ${be || '-'}`);
                     }
                 });
-                const log = { id: `PO-${Date.now().toString().slice(-6)}-${i}`, timestamp: Date.now() + i, updatedAt: Date.now() + i, dateStr: poDate, timeStr, type: 'MASUK', prodId: p.id, prodName: p.name, unitType: p.unitType, qty, note: `${note}${bNotes.length ? ' | ' + bNotes.join(', ') : ''}` };
+                if (qty > batchedIn + 0.0001) {
+                    returnBatchStock(p, Number((qty - batchedIn).toFixed(3)), '', 90, '', newCost);
+                }
+                p.stock = Number((Number(p.stock) + qty).toFixed(3));
+                syncProductActiveCost(p);
+                if (!p.batches.length) p.cost = newCost;
+                p.updatedAt = Date.now();
+                const log = { id: `PO-${Date.now().toString().slice(-6)}-${i}`, timestamp: Date.now() + i, updatedAt: Date.now() + i, dateStr: poDate, timeStr, type: 'MASUK', prodId: p.id, prodName: p.name, unitType: p.unitType, qty, note: `${note} (HPP ${fmtRp(newCost)})${bNotes.length ? ' | ' + bNotes.join(', ') : ''}` };
                 stockLogs.unshift(log); enqueueSync('products', p); enqueueSync('stockLogs', log); count++;
             });
             if (!count) return alert("Isi minimal 1 jumlah masuk > 0.");
@@ -1234,7 +1278,6 @@
             stockLogs.unshift(log); saveLocal(); enqueueSync('products', p); enqueueSync('stockLogs', log);
             closeModal('modal-stocklog'); renderAdmin(); renderCatalog();
         }
-
         // --- 12. FILTER KALENDER, ADMIN & REFUND PER ITEM ---
         function getPresetBounds(preset, ref = new Date()) {
             const y = ref.getFullYear(), m = ref.getMonth(), dow = ref.getDay(), diffMon = dow === 0 ? 6 : dow - 1;
@@ -1340,7 +1383,8 @@
                 btnSales.style.display = 'block';
                 btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
             } else btnSales.style.display = 'none';
-         // 2. Kontrol Expired (Ringkas max 5 item)
+
+            // 2. Kontrol Expired (Ringkas max 5 item)
             const expMode = $('expiry-filter-mode')?.value || 'all';
             const allExp = getAllExpiryBatches();
             const showExp = expMode === 'due' ? allExp.filter(d => d.isDue) : allExp;
@@ -1364,9 +1408,12 @@
             $('admin-prod-list').innerHTML = visibleProds.map(p => {
                 const isW = p.unitType === 'kg', minS = p.minStock ?? (isW ? 2 : 5);
                 const tag = p.stock <= 0 ? `<span class="badge b-out">HABIS</span>` : p.stock <= minS ? `<span class="badge b-warn">TIPIS</span>` : '';
-                const bInfo = (p.batches || []).filter(b => b.expiryDate).map(b => `<div style="font-size:0.67rem;color:#64748b;">Exp: ${b.expiryDate} (${fmtQty(b.qty, p.unitType)})</div>`).join('');
+                const bLayers = (p.batches || []).filter(b => Number(b.qty) > 0);
+                const hppQueue = new Set(bLayers.map(b => Number(b.cost ?? p.cost))).size > 1
+                    ? `<div style="font-size:0.66rem;color:#0284c7;">Antrean HPP: ${bLayers.map(b => `${fmtRp(b.cost)} (${fmtQty(b.qty, p.unitType)})`).join(' → ')}</div>` : '';
+                const bInfo = bLayers.filter(b => b.expiryDate).map(b => `<div style="font-size:0.67rem;color:#64748b;">Exp: ${b.expiryDate} (${fmtQty(b.qty, p.unitType)})</div>`).join('');
                 return `<tr><td><b>${esc(p.plu || '-')}</b><br><small style="color:#64748b;">${isW ? 'Kg' : 'Pcs'}</small></td>
-                    <td><b>${esc(p.name)}</b> ${tag}${bInfo}</td>
+                    <td><b>${esc(p.name)}</b> ${tag}${hppQueue}${bInfo}</td>
                     <td><small style="color:#64748b;">HPP: ${fmtRp(p.cost)}</small><br><b style="color:var(--primary);">Jual: ${fmtRp(p.price)}</b></td>
                     <td><b>${fmtQty(p.stock, p.unitType)}</b></td>
                     <td><button style="color:var(--primary);border:none;background:none;font-weight:bold;display:block;margin-bottom:3px;" data-edit="${esc(p.id)}">Edit</button><button style="color:var(--danger);border:none;background:none;font-weight:bold;display:block;" data-del="${esc(p.id)}">Hapus</button></td></tr>`;
@@ -1402,7 +1449,6 @@
             const dl = e.target.closest('[data-del]');
             if (dl) return deleteProd(dl.dataset.del);
         });
-
         function processRefund(saleId, itemIdx) {
             if (activeSession?.role !== 'ADMIN') return alert("Akses ditolak! Hanya Owner / Admin yang dapat melakukan refund.");
             const s = sales.find(x => String(x.id) === String(saleId));
@@ -1433,7 +1479,7 @@
                 const rCost = Math.round((Number(it.cost) || 0) * rq);
 
                 const p = products.find(x => String(x.id) === String(it.id)) || products.find(x => x.name.toLowerCase() === it.name.toLowerCase());
-                if (p) { p.stock = Number((Number(p.stock) + rq).toFixed(3)); returnBatchStock(p, rq); p.updatedAt = Date.now(); enqueueSync('products', p); }
+                if (p) { p.stock = Number((Number(p.stock) + rq).toFixed(3)); returnBatchStock(p, rq, "", 90, "", Number(it.cost) || Number(p.cost) || 0); p.updatedAt = Date.now(); enqueueSync('products', p); }
 
                 const ret = { id: `RET-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 99)}`, timestamp: Date.now(), updatedAt: Date.now(), dateStr: formatLocalDate(), timeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), origSaleId: s.id, origDateStr: ensureRecordDateStr(s), prodId: it.id, prodName: it.name, unitType: it.unitType, qty: rq, refundAmount: rSub, costDelta: rCost, profitDelta: Math.max(0, rSub - rCost), reason: reason.trim() || 'Barang layak jual' };
                 returnLogs.unshift(ret); enqueueSync('returnLogs', ret);
@@ -1455,6 +1501,7 @@
             enqueueSync('sales', s);
             saveLocal(); renderAdmin(); renderCatalog();
         }
+
         // --- 13. PRODUK CRUD ---
         function toggleProdUnitLabels() {
             const w = $('p-unit-type').value === 'kg';
@@ -1482,6 +1529,7 @@
                 const idx = products.findIndex(x => String(x.id) === String(id)), ex = normalizeProductBatches(products[idx]);
                 const diff = Number((stock - ex.stock).toFixed(3));
                 if (diff < 0) consumeBatchesFEFO(ex, Math.abs(diff));
+                if (ex.batches.length) ex.batches[0].cost = cost;
                 prod = { ...ex, unitType, plu, name, cost, price, wholesalePrice, stock, minStock, updatedAt: Date.now() };
                 products[idx] = prod;
             } else {
@@ -1570,4 +1618,3 @@
     </script>
 </body>
 </html>
-                                                                                                                                                          
