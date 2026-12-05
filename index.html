@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MAHAKARYA POS - Fresh Mart & Retail</title>
+    <title>MAHAKARYA POS</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -87,6 +87,9 @@
         .card { background:#fff; padding:12px; border-radius:12px; border:1px solid #e2e8f0; }
         .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
         .stat-box { background:#fff; padding:10px 12px; border-radius:10px; border-left:4px solid var(--primary); border-top:1px solid #f1f5f9; }
+        .asset-hero { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:8px 0; }
+        .asset-pill { background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px; }
+        .asset-pill.primary { background:#eff6ff; border-color:#93c5fd; }
         .filter-row { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
         .filter-row select, .filter-row input[type="date"] { padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.78rem; background:#fff; }
         table { width:100%; border-collapse:collapse; margin-top:6px; font-size:0.78rem; }
@@ -294,6 +297,7 @@
                 <div style="overflow-x:auto;"><table><thead><tr><th>PLU</th><th>Nama & Batch</th><th>HPP / Jual</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="admin-prod-list"></tbody></table></div>
                 <button id="btn-toggle-inv" class="toggle-more-btn" style="display:none;" onclick="showAllInv=!showAllInv; renderAdmin();"></button>
             </div>
+
             <!-- RIWAYAT RETUR & STOK -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:4px;">Riwayat Retur Layak Jual (Terpotong di Tanggal Proses)</h3>
@@ -303,6 +307,37 @@
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:4px;">Riwayat Barang Masuk (PO) & Susut</h3>
                 <div style="overflow-x:auto;"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Barang</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="admin-stocklog-list"></tbody></table></div>
+    </div>
+    <!-- TOTAL ASET STOK DARI HPP -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                    <div>
+                        <h3 style="font-size:0.96rem;">🏛️ Total Aset Stok (Berdasarkan HPP)</h3>
+                        <small style="color:#64748b; font-size:0.71rem;">Kalkulasi otomatis nilai modal stok aktif per batch (FEFO) di seluruh inventori.</small>
+                    </div>
+                    <span class="badge b-weigh" id="asset-sku-badge">0 SKU Aktif</span>
+                </div>
+                <div class="asset-hero">
+                    <div class="asset-pill primary">
+                        <small style="color:#1e3a8a; font-size:0.68rem; font-weight:bold;">TOTAL ASET MODAL (HPP)</small>
+                        <div id="asset-total-hpp" style="font-size:1.12rem; font-weight:800; color:var(--primary); margin-top:2px;">Rp 0</div>
+                    </div>
+                    <div class="asset-pill">
+                        <small style="color:#475569; font-size:0.68rem; font-weight:bold;">ESTIMASI NILAI JUAL (ECER)</small>
+                        <div id="asset-total-retail" style="font-size:1.05rem; font-weight:800; color:var(--success); margin-top:2px;">Rp 0</div>
+                    </div>
+                    <div class="asset-pill">
+                        <small style="color:#475569; font-size:0.68rem; font-weight:bold;">POTENSI MARGIN STOK</small>
+                        <div id="asset-total-margin" style="font-size:1.05rem; font-weight:800; color:#0f172a; margin-top:2px;">Rp 0</div>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Barang</th><th>Stok</th><th class="tr-r">HPP / Satuan</th><th class="tr-r">Total Aset HPP</th></tr></thead>
+                        <tbody id="admin-asset-list"></tbody>
+                    </table>
+                </div>
+                <button id="btn-toggle-asset" class="toggle-more-btn" style="display:none;" onclick="showAllAsset=!showAllAsset; renderAdmin();"></button>
             </div>
 
             <!-- PENGATURAN AKUN -->
@@ -438,7 +473,6 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
-
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
         <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
@@ -450,6 +484,7 @@
         <button onclick="addPORow()" style="width:100%; padding:8px; background:#eff6ff; color:var(--primary); border:1px dashed var(--primary); border-radius:8px; font-weight:bold; margin-bottom:9px;">+ Tambah Baris Barang</button>
         <div class="grid-2"><button onclick="closeModal('modal-bulk-po')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveBulkPO()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN STOK MASUK</button></div>
     </div></div>
+
     <div class="modal" id="modal-stocklog"><div class="modal-content">
         <h3 style="margin-bottom:9px;">Catat Barang Susut / Rusak</h3>
         <div class="fg"><label>Tanggal Susut</label><input type="date" id="sl-date"></div>
@@ -548,7 +583,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "";   // Isi Token Bot Telegram Owner
         const TG_CHAT_ID = ""; // Isi Chat ID Telegram Owner
-        const SCHEMA_VER = "v9.9.6", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
+        const SCHEMA_VER = "v9.9.7", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -585,7 +620,7 @@
         let payState = { pay: { method: 'TUNAI', bank: 'BCA' }, settle: { method: 'TUNAI', bank: 'BCA' } };
         let sbPay = { 1: { method: 'TUNAI', bank: 'BCA' }, 2: { method: 'TUNAI', bank: 'BCA' } }, sbTotals = { 1: 0, 2: 0 };
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
-        let showAllExp = false, showAllInv = false, showAllSales = false, pdfPreviewMode = 'full';
+        let showAllExp = false, showAllInv = false, showAllSales = false, showAllAsset = false, pdfPreviewMode = 'full';
 
         $('barcode-mode').value = localStorage.getItem('mk_barcode_mode') || 'weight';
         $('numpad').innerHTML = ['1','2','3','4','5','6','7','8','9','HAPUS','0','MASUK'].map(k =>
@@ -664,6 +699,28 @@
             if (ex) ex.qty = Number(((Number(ex.qty) || 0) + add).toFixed(3));
             else p.batches.push({ id: "B-" + Date.now() + "-" + Math.floor(Math.random() * 999), qty: add, cost: batchCost, expiryDate: exp, batasRetur: normalizeDateStr(batasRetur, false), alertDays });
             syncProductActiveCost(p);
+        }
+
+        function computeProductHppAsset(p) {
+            normalizeProductBatches(p);
+            const stock = Number(p.stock) || 0;
+            const defCost = Number(p.cost) || 0;
+            if (stock <= 0) return { assetHpp: 0, retailVal: 0, avgHpp: defCost };
+
+            let rem = stock, assetHpp = 0;
+            if (p.batches.length) {
+                for (const b of p.batches) {
+                    if (rem <= 0) break;
+                    const bQty = Math.min(rem, Math.max(0, Number(b.qty) || 0));
+                    assetHpp += bQty * (Number(b.cost ?? defCost) || 0);
+                    rem = Number((rem - bQty).toFixed(3));
+                }
+            }
+            if (rem > 0) assetHpp += rem * defCost;
+            const roundedHpp = Math.round(assetHpp);
+            const retailVal = Math.round(stock * (Number(p.price) || 0));
+            const avgHpp = stock > 0 ? Math.round(roundedHpp / stock) : defCost;
+            return { assetHpp: roundedHpp, retailVal, avgHpp };
         }
 
         // --- 3. PEMETAAN DATABASE FIREBASE ---
@@ -1118,6 +1175,7 @@
             $('btn-checkout').disabled = !hasValid;
             $('btn-split-bill').disabled = !hasValid;
         }
+
         // --- 9. CHECKOUT, SPLIT BILL & RECORD BUILDER ---
         function setMethod(ctx, m) {
             payState[ctx].method = m;
@@ -1168,7 +1226,6 @@
                 }
             });
         }
-
         function commitSingleBill(itemsList, paid, method, cust, now, suffix = "") {
             const total = itemsList.reduce((s, i) => s + getItemSub(i), 0);
             const diff = paid - total;
@@ -1303,6 +1360,7 @@
                 $(`sb${n}-cust-req`).style.color = diff < 0 ? 'var(--danger)' : '#64748b';
             });
         }
+
         function processSplitBill() {
             const { bill1, bill2 } = getSplitPartitions();
             if (!bill2.length) return alert("Pilih minimal 1 item untuk masuk ke Nota 2 (Pisah)!");
@@ -1317,7 +1375,6 @@
             const m1 = sbPay[1].method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${sbPay[1].bank})`;
             const m2 = sbPay[2].method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${sbPay[2].bank})`;
 
-            // Potong stok fisik 1x untuk seluruh keranjang agar akurat dan HPP FEFO tetap sinkron
             deductCartStock(cart);
             const productCostMap = new Map();
             cart.forEach(c => productCostMap.set(`${c.id}_${c.priceType}`, c.cost));
@@ -1338,7 +1395,6 @@
             alert(`Split Bill berhasil disimpan!\n• Nota 1: ${res1.receipt.id} (${fmtRp(sbTotals[1])})\n• Nota 2: ${res2.receipt.id} (${fmtRp(sbTotals[2])})`);
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-split');
         }
-
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1428,6 +1484,7 @@
             }
             updatePendingBadge(); closeModal('modal-settle');
         }
+
         // --- 11. PO CEPAT & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1500,7 +1557,6 @@
             if (!count) return alert("Isi minimal 1 jumlah masuk > 0.");
             saveLocal(); closeModal('modal-bulk-po'); renderAdmin(); renderCatalog(); alert(`${count} barang masuk tersimpan!`);
         }
-
         function openStockLogModal() {
             $('sl-date').value = formatLocalDate(); $('sl-prod-id').innerHTML = buildProdOptions();
             $('sl-qty').value = $('sl-note').value = ''; $('modal-stocklog').style.display = 'flex';
@@ -1514,7 +1570,7 @@
             closeModal('modal-stocklog'); renderAdmin(); renderCatalog();
         }
 
-        // --- 12. FILTER KALENDER, ADMIN & REFUND PER ITEM ---
+        // --- 12. FILTER KALENDER, ADMIN, TOTAL ASET HPP & REFUND PER ITEM ---
         function getPresetBounds(preset, ref = new Date()) {
             const y = ref.getFullYear(), m = ref.getMonth(), dow = ref.getDay(), diffMon = dow === 0 ? 6 : dow - 1;
             if (preset === 'today') { const d = formatLocalDate(ref); return { fromStr: d, toStr: d, label: 'Hari Ini' }; }
@@ -1566,6 +1622,7 @@
             stockLogs.forEach(l => { if (ensureRecordDateStr(l) > cutoff) adj(l.prodId, l.prodName, l.type === 'MASUK' ? -(Number(l.qty) || 0) : (Number(l.qty) || 0)); });
             return map;
         }
+
         function renderAdmin() {
             const { fromStr, toStr, label } = getCurrentFilterBounds();
             $('active-period-label').innerText = `Periode: ${label}${fromStr || toStr ? ` (${fromStr} s.d. ${toStr})` : ''}`;
@@ -1667,6 +1724,40 @@
             $('admin-stocklog-list').innerHTML = rep.fLogs.slice(0, 25).map(l =>
                 `<tr><td><small>${ensureRecordDateStr(l)}</small></td><td><span class="badge ${l.type==='MASUK'?'b-weigh':'b-out'}">${l.type}</span></td><td><b>${esc(l.prodName)}</b></td><td>${l.type==='MASUK'?'+':'-'}${fmtQty(l.qty, l.unitType)}</td><td>${esc(l.note)}</td></tr>`
             ).join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada mutasi stok.</td></tr>`;
+
+            // TOTAL ASET STOK DARI HPP (DI ATAS PENGATURAN AKUN)
+            let totalAssetHpp = 0, totalAssetRetail = 0;
+            const assetItems = products.map(p => {
+                const { assetHpp, retailVal, avgHpp } = computeProductHppAsset(p);
+                totalAssetHpp += assetHpp;
+                totalAssetRetail += retailVal;
+                return { p, assetHpp, avgHpp };
+            }).filter(x => Number(x.p.stock) > 0 || x.assetHpp > 0)
+              .sort((a, b) => b.assetHpp - a.assetHpp || a.p.name.localeCompare(b.p.name));
+
+            $('asset-sku-badge').innerText = `${assetItems.length} SKU Aktif`;
+            $('asset-total-hpp').innerText = fmtRp(totalAssetHpp);
+            $('asset-total-retail').innerText = fmtRp(totalAssetRetail);
+            $('asset-total-margin').innerText = fmtRp(Math.max(0, totalAssetRetail - totalAssetHpp));
+        const visibleAssets = showAllAsset ? assetItems : assetItems.slice(0, COMPACT_LIMIT);
+            $('admin-asset-list').innerHTML = !visibleAssets.length
+                ? `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Belum ada stok aktif yang memiliki nilai aset HPP.</td></tr>`
+                : visibleAssets.map(({ p, assetHpp, avgHpp }) => {
+                    const bLayers = (p.batches || []).filter(b => Number(b.qty) > 0);
+                    const multiHpp = new Set(bLayers.map(b => Number(b.cost ?? p.cost))).size > 1;
+                    return `<tr>
+                        <td><b>${esc(p.name)}</b>${multiHpp ? `<div style="font-size:0.65rem;color:#0284c7;">Multi-Batch HPP</div>` : ''}</td>
+                        <td>${fmtQty(p.stock, p.unitType)}</td>
+                        <td class="tr-r"><small style="color:#64748b;">${multiHpp ? 'Rata² ' : ''}${fmtRp(avgHpp)}</small></td>
+                        <td class="tr-r"><b style="color:var(--primary);">${fmtRp(assetHpp)}</b></td>
+                    </tr>`;
+                }).join('');
+
+            const btnAsset = $('btn-toggle-asset');
+            if (assetItems.length > COMPACT_LIMIT) {
+                btnAsset.style.display = 'block';
+                btnAsset.innerText = showAllAsset ? `Ringkas (${COMPACT_LIMIT} Barang Terbesar)` : `Tampilkan Semua (${assetItems.length} Barang)`;
+            } else btnAsset.style.display = 'none';
         }
 
         $('admin-sales-list').addEventListener('click', e => {
@@ -1717,8 +1808,9 @@
                 } else if (!confirm(`Refund item "${it.name}" (${fmtQty(it.qty, it.unitType)}) & kembalikan ke stok layak jual?`)) return;
             } else {
                 if (!confirm(`Refund SELURUH NOTA ${s.id} (${fmtRp(s.total)}) & kembalikan semua barang layak jual ke stok?`)) return;
-    }
-   const reason = prompt("Alasan refund (opsional):", "Barang layak jual / batal beli");
+            }
+
+            const reason = prompt("Alasan refund (opsional):", "Barang layak jual / batal beli");
             if (reason === null) return;
 
             const targets = itemIdx === -1 ? [...s.items] : [s.items[itemIdx]];
@@ -1843,8 +1935,7 @@
             const top20 = [...all].sort((a, b) => b.omzet - a.omzet || b.qty - a.qty).slice(0, 20);
             const slow10 = [...all].sort((a, b) => a.qty - b.qty || a.omzet - b.omzet).slice(0, 10);
             const tblRows = (arr, empty) => arr.length ? arr.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.name)}</td><td class="tr-r">${fmtQty(b.qty, b.u)}</td><td class="tr-r">${fmtRp(b.omzet)}</td><td class="tr-r">${fmtQty(b.stock, b.u)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;">${empty}</td></tr>`;
-
-            return `${header}
+        return `${header}
             <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
             <tr><td class="tr-r"><b>${fmtRp(rep.cash)}</b></td><td class="tr-r"><b>${fmtRp(rep.noncash)}</b></td><td class="tr-r"><b>${fmtRp(rep.cash + rep.noncash)}</b></td><td class="tr-r">${fmtRp(rep.modal)}</td><td class="tr-r">-${fmtRp(rep.retCut)}</td><td class="tr-r"><b>${fmtRp(rep.profit)}</b></td><td class="tr-r"><b>${fmtRp(rep.piutang)}</b></td></tr></table>
             <h3>1. 20 Barang Paling Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Stok Akhir</th></tr></thead><tbody>${tblRows(top20, 'Kosong')}</tbody></table>
@@ -1875,4 +1966,4 @@
         }
     </script>
 </body>
-</html>     
+</html>
