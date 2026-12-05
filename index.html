@@ -102,6 +102,19 @@
         th { background:#f8fafc; color:#64748b; font-size:0.73rem; }
         .toggle-more-btn { width:100%; margin-top:8px; padding:7px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; color:var(--primary); font-weight:bold; font-size:0.76rem; }
 
+        /* BULK PRICE BAR & PO MULTI-ITEM */
+        .bulk-bar { background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:9px 10px; margin:6px 0 8px; display:none; flex-direction:column; gap:7px; }
+        .bulk-bar.active { display:flex; }
+        .bulk-inputs { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; align-items:end; }
+        .bulk-inputs input { width:100%; padding:7px 8px; border:1px solid #93c5fd; border-radius:7px; font-size:0.82rem; background:#fff; }
+        .inv-chk { width:17px; height:17px; accent-color:var(--primary); cursor:pointer; }
+        tr.row-selected { background:#eff6ff; }
+        .po-group-card { background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:9px; margin-bottom:8px; }
+        .po-sub-row { display:grid; grid-template-columns:1fr 110px auto; gap:6px; align-items:center; background:#fff; border:1px solid #dcfce7; padding:6px 8px; border-radius:7px; margin-bottom:5px; }
+        .po-sub-row input { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem; font-weight:bold; }
+        .multi-pick-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; margin-bottom:5px; cursor:pointer; }
+        .multi-pick-item.picked { border-color:var(--primary); background:#eff6ff; }
+
         /* NOTA RINCIAN PENJUALAN */
         .nota-card { border:1px solid #cbd5e1; border-radius:10px; padding:9px 10px; margin-top:8px; background:#f8fafc; }
         .nota-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1; flex-wrap:wrap; }
@@ -116,7 +129,7 @@
         .modal-content.wide { max-width:760px; }
         .fg { margin-bottom:9px; }
         .fg label { display:block; font-size:0.74rem; font-weight:bold; margin-bottom:3px; color:#475569; }
-        .fg input, .fg select, .po-card input, .po-card select { width:100%; padding:8px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; background:#fff; }
+        .fg input, .fg select, .po-card input, .po-card select, .po-group-card input, .po-group-card select { width:100%; padding:8px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.86rem; background:#fff; }
         .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
         .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:8px; }
         .po-card { background:#f8fafc; padding:9px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:8px; }
@@ -145,6 +158,8 @@
             .po-top { grid-template-columns:1fr; }
             .batch-row { grid-template-columns:1fr 1fr; }
             .quick-banners { grid-template-columns:1fr; }
+            .bulk-inputs { grid-template-columns:1fr 1fr; }
+            .bulk-inputs button { grid-column:1/-1; }
         }
         @media print {
             body * { visibility:hidden; }
@@ -297,7 +312,7 @@
                 <button id="btn-toggle-exp" class="toggle-more-btn" style="display:none;" onclick="showAllExp=!showAllExp; renderAdmin();"></button>
             </div>
 
-            <!-- INVENTORI RINGKAS -->
+            <!-- INVENTORI RINGKAS + CHECKBOX UBAH HARGA MASSAL -->
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
                     <h3 style="font-size:0.96rem;">📦 Inventori Barang, Batch & Timbang</h3>
@@ -307,8 +322,42 @@
                         <button class="btn-sm" style="background:var(--dark);" onclick="openProdModal()">+ PRODUK</button>
                     </div>
                 </div>
-                <input type="text" id="admin-search-prod" placeholder="Cari urutan nama/ukuran atau PLU (misal: pp)..." onkeyup="debounce(renderAdmin, 90)" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:6px; font-size:0.82rem;">
-                <div style="overflow-x:auto;"><table><thead><tr><th>PLU</th><th>Nama & Batch</th><th>HPP / Jual</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="admin-prod-list"></tbody></table></div>
+                <input type="text" id="admin-search-prod" placeholder="Cari urutan nama/ukuran atau PLU (misal: kiloan / toya)..." onkeyup="debounce(renderAdmin, 90)" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:6px; font-size:0.82rem;">
+
+                <!-- BILAH UBAH HARGA ECER & GROSIR MASSAL -->
+                <div id="bulk-price-bar" class="bulk-bar">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span style="font-size:0.76rem; font-weight:bold; color:#1e3a8a;">☑️ <span id="bulk-selected-count">0</span> barang dipilih — Ubah Harga Massal:</span>
+                        <button type="button" onclick="clearInvSelection()" style="background:none; border:none; color:var(--danger); font-size:0.72rem; font-weight:bold;">Batal Pilih</button>
+                    </div>
+                    <div class="bulk-inputs">
+                        <div>
+                            <label style="display:block;font-size:0.68rem;font-weight:bold;color:#1e3a8a;margin-bottom:2px;">Harga Ecer Baru (Rp)</label>
+                            <input type="number" id="bulk-ecer-input" placeholder="Kosong = tetap">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:0.68rem;font-weight:bold;color:#1e3a8a;margin-bottom:2px;">Harga Grosir Baru (Rp)</label>
+                            <input type="number" id="bulk-grosir-input" placeholder="Kosong = tetap">
+                        </div>
+                        <button type="button" class="btn-sm" style="background:var(--primary); padding:8px 12px; height:34px;" onclick="applyBulkPriceUpdate()">💾 Terapkan ke Pilihan</button>
+                    </div>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:28px;text-align:center;"><input type="checkbox" id="chk-inv-all" class="inv-chk" title="Pilih semua yang tampil" onchange="toggleSelectAllVisible(this.checked)"></th>
+                                <th>PLU</th>
+                                <th>Nama & Batch</th>
+                                <th>HPP / Jual</th>
+                                <th>Stok</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-prod-list"></tbody>
+                    </table>
+                </div>
                 <button id="btn-toggle-inv" class="toggle-more-btn" style="display:none;" onclick="showAllInv=!showAllInv; renderAdmin();"></button>
             </div>
 
@@ -354,9 +403,8 @@
                     </table>
                 </div>
                 <button id="btn-toggle-asset" class="toggle-more-btn" style="display:none;" onclick="showAllAsset=!showAllAsset; renderAdmin();"></button>
-            </div>
-
-            <!-- PENGATURAN TOKO & AKUN -->
+    </div>
+    <!-- PENGATURAN TOKO & AKUN -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:8px;">🏪 Pengaturan Nama Toko, Akun & PIN</h3>
                 <div class="po-card" style="background:#eff6ff; border-color:#bfdbfe; margin-bottom:8px;">
@@ -382,7 +430,7 @@
     </div>
 
     <!-- MODALS -->
-    <!-- MODAL 3 TRANSAKSI TERAKHIR KASIR (CETAK NOTA SAJA TANPA RETUR) -->
+    <!-- MODAL 3 TRANSAKSI TERAKHIR KASIR -->
     <div class="modal" id="modal-recent-receipts"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <div>
@@ -393,7 +441,8 @@
         </div>
         <div id="recent-receipts-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div></div>
-      <!-- SPLIT BILL MODAL -->
+
+    <!-- SPLIT BILL MODAL -->
     <div class="modal" id="modal-split"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <h3>✂️ Split Bill / Pisah Nota (1x Transaksi)</h3>
@@ -461,7 +510,6 @@
                 </div>
             </div>
         </div>
-
         <label class="print-opt" style="display:flex; margin-bottom:8px;">
             <input type="checkbox" id="chk-print-split" checked>
             <span>🖨️ Cetak Nota 1 & Nota 2 Setelah Simpan</span>
@@ -511,16 +559,35 @@
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
 
+    <!-- MODAL KULAKAN / PO (MENDUKUNG BARIS SATUAN & GRUP MULTI-ITEM 1 HPP) -->
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
-        <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
+        <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Bisa input satuan per baris atau pilih banyak item sekaligus dengan 1 HPP sama & jumlah masing-masing.</p>
         <div class="grid-2" style="margin-bottom:9px;">
             <div class="fg" style="margin:0;"><label>Tanggal PO / Kulakan</label><input type="date" id="po-date"></div>
             <div class="fg" style="margin:0;"><label>Catatan / Supplier (Opsional)</label><input id="po-note" placeholder="Contoh: Grosir Plastik"></div>
         </div>
         <div id="po-rows-container"></div>
-        <button onclick="addPORow()" style="width:100%; padding:8px; background:#eff6ff; color:var(--primary); border:1px dashed var(--primary); border-radius:8px; font-weight:bold; margin-bottom:9px;">+ Tambah Baris Barang</button>
+        <div class="grid-2" style="margin-bottom:9px;">
+            <button type="button" onclick="openMultiPickPOModal()" style="padding:9px 8px; background:#ecfdf5; color:#166534; border:1.5px dashed #22c55e; border-radius:8px; font-weight:bold; font-size:0.78rem;">☑️ + Pilih Banyak Item (1 HPP)</button>
+            <button type="button" onclick="addPORow()" style="padding:9px 8px; background:#eff6ff; color:var(--primary); border:1.5px dashed var(--primary); border-radius:8px; font-weight:bold; font-size:0.78rem;">+ Tambah 1 Baris Barang</button>
+        </div>
         <div class="grid-2"><button onclick="closeModal('modal-bulk-po')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveBulkPO()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN STOK MASUK</button></div>
+    </div></div>
+
+    <!-- MODAL PILIH BANYAK ITEM UNTUK 1 HPP DI PO -->
+    <div class="modal" id="modal-po-multipick" style="z-index:1100;"><div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3>☑️ Pilih Banyak Item (1 HPP)</h3>
+            <button onclick="closeModal('modal-po-multipick')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button>
+        </div>
+        <p style="font-size:0.73rem; color:#64748b; margin-bottom:7px;">Centang item yang HPP-nya sama (misal seri ukuran Kiloan/Toya), lalu klik Lanjut untuk isi jumlah masing-masing.</p>
+        <input type="text" id="po-multipick-search" placeholder="Cari nama barang (misal: kiloan / toya)..." oninput="renderMultiPickPOList()" style="width:100%; padding:8px 9px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:7px; font-size:0.84rem;">
+        <div id="po-multipick-list" style="max-height:46vh; overflow-y:auto; margin-bottom:9px;"></div>
+        <div class="grid-2">
+            <button type="button" onclick="closeModal('modal-po-multipick')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button>
+            <button type="button" onclick="confirmMultiPickPO()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">LANJUT (<span id="po-multipick-cnt">0</span> ITEM)</button>
+        </div>
     </div></div>
 
     <div class="modal" id="modal-stocklog"><div class="modal-content">
@@ -557,7 +624,6 @@
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-pay" onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
     </div></div>
-
     <div class="modal" id="modal-pending"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;"><h3>Daftar Belum Bayar / Kurang Bayar</h3><button onclick="closeModal('modal-pending')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button></div>
         <div id="pending-list" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -609,6 +675,7 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-prod')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveProduct()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN</button></div>
     </div></div>
+
     <div id="receipt-area" style="display:none;"></div>
     <div id="pdf-report-area" style="display:none;"></div>
 
@@ -619,7 +686,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "8605420305:AAFvVkxrqCRp-xsWakwD49uTSuOSLtvggTk";
         const TG_CHAT_ID = "8563167649";
-        const SCHEMA_VER = "v10.1.0", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
+        const SCHEMA_VER = "v10.2.0", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -662,6 +729,8 @@
         let sbPay = { 1: { method: 'TUNAI', bank: 'BCA' }, 2: { method: 'TUNAI', bank: 'BCA' } }, sbTotals = { 1: 0, 2: 0 };
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
         let showAllExp = false, showAllInv = false, showAllSales = false, showAllRet = false, showAllAsset = false, pdfPreviewMode = 'full';
+        let selectedInvIds = new Set();
+        let multiPickPOIds = new Set();
 
         function applyStoreBranding() {
             const sName = (storeProfile?.name || DEFAULT_STORE.name).trim() || DEFAULT_STORE.name;
@@ -993,13 +1062,13 @@
             await processSyncQueue(); await pullFromCloud();
             alert(`Sinkronisasi selesai! (${products.length} produk, ${sales.filter(s => !s.refunded).length} transaksi)`);
         }
-
         function cleanOldData() {
             const today = formatLocalDate();
             sales = sales.filter(s => daysBetween(ensureRecordDateStr(s), today) <= REPORT_MAX_DAYS);
             stockLogs = stockLogs.filter(l => daysBetween(ensureRecordDateStr(l), today) <= REPORT_MAX_DAYS);
             returnLogs = returnLogs.filter(r => daysBetween(ensureRecordDateStr(r), today) <= REPORT_MAX_DAYS);
         }
+
         // --- 5. LOGIN PIN, LUPA PIN & PENGATURAN TOKO ---
         function pressPin(n) { if (currentPin.length < 6) { currentPin += n; updateDots(); } }
         function clearPin() { currentPin = ""; updateDots(); }
@@ -1147,7 +1216,6 @@
                 saveLocal(); if (manual) alert("Pengingat kadaluarsa terkirim ke Telegram!");
             } else if (manual) alert("Gagal mengirim pengingat kadaluarsa.");
         }
-
         // --- 7. PENCARIAN URUTAN KATA & KASIR ---
         const scoreMatch = (p, q) => {
             const n = (p.name || '').toLowerCase(), plu = (p.plu || '').toLowerCase();
@@ -1215,7 +1283,7 @@
             });
         }
 
-        // --- 7B. 3 HISTORI TRANSAKSI TERAKHIR (KHUSUS CETAK NOTA SAJA TANPA RETUR) ---
+        // --- 7B. 3 HISTORI TRANSAKSI TERAKHIR ---
         function getLastThreeReceipts() {
             return sales
                 .filter(s => !s.refunded && (s.items || []).length > 0)
@@ -1452,7 +1520,6 @@
                 return { isPending: false, receipt: { id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: itemsList, total, paid, change: diff, method } };
             }
         }
-
         function processTransaction() {
             const total = getCartTotal(), paid = Number($('pay-input').value) || 0, diff = paid - total;
             const cust = $('cust-name').value.trim();
@@ -1471,6 +1538,7 @@
 
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-checkout');
         }
+
         // --- 9B. SPLIT BILL (PISAH NOTA) ---
         function openSplitBillModal() {
             cart = cart.filter(c => c.qty > 0);
@@ -1588,7 +1656,6 @@
             alert(`Split Bill berhasil disimpan!\n• Nota 1: ${res1.receipt.id} (${fmtRp(sbTotals[1])})\n• Nota 2: ${res2.receipt.id} (${fmtRp(sbTotals[2])})`);
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-split');
         }
-
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1678,7 +1745,8 @@
             }
             updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-settle');
         }
-        // --- 11. PO CEPAT & SUSUT ---
+
+        // --- 11. PO CEPAT (SATUAN & MULTI-ITEM 1 HPP) & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
             return (list.length ? list : products).map(p => `<option value="${esc(p.id)}" data-cost="${p.cost || 0}" ${String(p.id)===String(selId)?'selected':''}>${esc(p.name)} (${fmtQty(p.stock, p.unitType)})</option>`).join('');
@@ -1711,42 +1779,123 @@
             };
             btn.closest('.batch-box').querySelector('.b-list').appendChild(r);
         }
+        // PILIH BANYAK ITEM UNTUK 1 HPP SAMA DI PO
+        function openMultiPickPOModal() {
+            multiPickPOIds.clear();
+            $('po-multipick-search').value = '';
+            renderMultiPickPOList();
+            $('modal-po-multipick').style.display = 'flex';
+        }
+        function renderMultiPickPOList() {
+            const q = $('po-multipick-search').value.trim().toLowerCase();
+            const list = q ? products.filter(p => scoreMatch(p, q) > 0) : products;
+            $('po-multipick-cnt').innerText = multiPickPOIds.size;
+            $('po-multipick-list').innerHTML = !list.length
+                ? `<p style="text-align:center;color:#94a3b8;padding:16px;">Barang tidak ditemukan.</p>`
+                : list.map(p => {
+                    const idStr = String(p.id);
+                    const checked = multiPickPOIds.has(idStr);
+                    return `<label class="multi-pick-item ${checked ? 'picked' : ''}">
+                        <div>
+                            <b style="font-size:0.84rem;">${esc(p.name)}</b>
+                            <div style="font-size:0.71rem;color:#64748b;">Stok: ${fmtQty(p.stock, p.unitType)} • HPP skrg: ${fmtRp(p.cost)}</div>
+                        </div>
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMultiPickPOItem('${esc(idStr)}', this.checked)" style="width:19px;height:19px;accent-color:var(--primary);">
+                    </label>`;
+                }).join('');
+        }
+        function toggleMultiPickPOItem(idStr, checked) {
+            if (checked) multiPickPOIds.add(idStr);
+            else multiPickPOIds.delete(idStr);
+            renderMultiPickPOList();
+        }
+        function confirmMultiPickPO() {
+            if (!multiPickPOIds.size) return alert("Centang minimal 1 barang terlebih dahulu!");
+            const picked = products.filter(p => multiPickPOIds.has(String(p.id)));
+            const firstCost = picked[0]?.cost || 0;
+            const grp = document.createElement('div');
+            grp.className = 'po-group-card';
+            grp.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:6px;">
+                <b style="font-size:0.82rem;color:#166534;">📦 Grup 1 HPP (${picked.length} Item Terpilih)</b>
+                <button type="button" class="btn-sm" style="background:#fee2e2;color:var(--danger);padding:3px 8px;" onclick="this.closest('.po-group-card').remove()">Hapus Grup</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:8px;">
+                <div><label style="font-size:0.69rem;font-weight:bold;color:#166534;display:block;margin-bottom:2px;">HPP Baru Bersama (Rp)</label><input type="number" class="po-grp-cost" value="${firstCost}" placeholder="HPP sama utk grup ini"></div>
+                <div><label style="font-size:0.69rem;font-weight:bold;color:#166534;display:block;margin-bottom:2px;">Tgl Expired Bersama (Opsional)</label><input type="date" class="po-grp-exp"></div>
+                <div><label style="font-size:0.69rem;font-weight:bold;color:#166534;display:block;margin-bottom:2px;">Alert Retur</label><select class="po-grp-alert"><option value="90" selected>Alert 3 Bln</option><option value="30">Alert 1 Bln</option><option value="14">Alert 14 Hr</option></select></div>
+            </div>
+            <div style="font-size:0.7rem;font-weight:bold;color:#475569;margin-bottom:4px;">Jumlah Masuk Masing-Masing Item:</div>
+            <div class="po-grp-items">
+                ${picked.map(p => `<div class="po-sub-row" data-prod-id="${esc(p.id)}">
+                    <div><b style="font-size:0.8rem;">${esc(p.name)}</b><br><small style="color:#64748b;">Stok: ${fmtQty(p.stock, p.unitType)}</small></div>
+                    <input type="number" step="0.001" class="po-sub-qty" placeholder="Jml (${p.unitType})">
+                    <button type="button" class="btn-sm" style="background:#f1f5f9;color:#64748b;padding:4px 7px;" onclick="const box=this.closest('.po-group-card');this.parentElement.remove();if(!box.querySelector('.po-sub-row'))box.remove();">✕</button>
+                </div>`).join('')}
+            </div>`;
+            $('po-rows-container').appendChild(grp);
+            closeModal('modal-po-multipick');
+        }
+
+        function applySingleItemPO(p, qty, newCost, batchesInput, poDate, timeStr, note, seqIdx) {
+            const prevStock = Math.max(0, Number(p.stock) || 0), oldCost = Number(p.cost) || 0;
+            normalizeProductBatches(p);
+            const trackedQty = p.batches.reduce((s, b) => s + (Number(b.qty) || 0), 0);
+            if (prevStock > trackedQty + 0.0001) {
+                p.batches.unshift({ id: `B-OLD-${Date.now()}-${seqIdx}`, qty: Number((prevStock - trackedQty).toFixed(3)), cost: oldCost, expiryDate: '', batasRetur: '', alertDays: 90 });
+            }
+            const bNotes = [];
+            let batchedIn = 0;
+            batchesInput.forEach(bi => {
+                if (bi.qty > 0) {
+                    returnBatchStock(p, bi.qty, bi.exp, bi.alert, bi.exp ? addDaysToDateStr(bi.exp, -bi.alert) : '', newCost);
+                    batchedIn = Number((batchedIn + bi.qty).toFixed(3));
+                    bNotes.push(`${fmtQty(bi.qty, p.unitType)} exp ${bi.exp || '-'}`);
+                }
+            });
+            if (qty > batchedIn + 0.0001) {
+                returnBatchStock(p, Number((qty - batchedIn).toFixed(3)), '', 90, '', newCost);
+            }
+            p.stock = Number((Number(p.stock) + qty).toFixed(3));
+            syncProductActiveCost(p);
+            if (!p.batches.length) p.cost = newCost;
+            p.updatedAt = Date.now();
+            const log = { id: `PO-${Date.now().toString().slice(-6)}-${seqIdx}`, timestamp: Date.now() + seqIdx, updatedAt: Date.now() + seqIdx, dateStr: poDate, timeStr, type: 'MASUK', prodId: p.id, prodName: p.name, unitType: p.unitType, qty, note: `${note} (HPP ${fmtRp(newCost)})${bNotes.length ? ' | ' + bNotes.join(', ') : ''}` };
+            stockLogs.unshift(log); enqueueSync('products', p); enqueueSync('stockLogs', log);
+        }
 
         function saveBulkPO() {
             const poDate = $('po-date').value || formatLocalDate(), note = $('po-note').value.trim() || 'Kulakan / PO';
             const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             let count = 0;
-            document.querySelectorAll('#po-rows-container .po-card').forEach((card, i) => {
+
+            // 1. Proses baris satuan
+            document.querySelectorAll('#po-rows-container .po-card').forEach(card => {
                 const p = products.find(x => String(x.id) === card.querySelector('.po-prod').value);
                 const qty = Number(card.querySelector('.po-qty').value) || 0, cost = Number(card.querySelector('.po-cost').value);
                 if (!p || qty <= 0) return;
-                const prevStock = Math.max(0, Number(p.stock) || 0), oldCost = Number(p.cost) || 0;
-                const newCost = (!isNaN(cost) && cost >= 0) ? cost : oldCost;
-                normalizeProductBatches(p);
-                const trackedQty = p.batches.reduce((s, b) => s + (Number(b.qty) || 0), 0);
-                if (prevStock > trackedQty + 0.0001) {
-                    p.batches.unshift({ id: `B-OLD-${Date.now()}-${i}`, qty: Number((prevStock - trackedQty).toFixed(3)), cost: oldCost, expiryDate: '', batasRetur: '', alertDays: 90 });
-                }
-                const bNotes = [];
-                let batchedIn = 0;
+                const newCost = (!isNaN(cost) && cost >= 0) ? cost : (Number(p.cost) || 0);
+                const batchesInput = [];
                 card.querySelectorAll('.batch-row').forEach(br => {
-                    const bq = Number(br.querySelector('.b-qty').value) || 0, be = br.querySelector('.b-exp').value || '', ba = Number(br.querySelector('.b-alert').value) || 90;
-                    if (bq > 0) {
-                        returnBatchStock(p, bq, be, ba, be ? addDaysToDateStr(be, -ba) : '', newCost);
-                        batchedIn = Number((batchedIn + bq).toFixed(3));
-                        bNotes.push(`${fmtQty(bq, p.unitType)} exp ${be || '-'}`);
-                    }
+                    batchesInput.push({ qty: Number(br.querySelector('.b-qty').value) || 0, exp: br.querySelector('.b-exp').value || '', alert: Number(br.querySelector('.b-alert').value) || 90 });
                 });
-                if (qty > batchedIn + 0.0001) {
-                    returnBatchStock(p, Number((qty - batchedIn).toFixed(3)), '', 90, '', newCost);
-                }
-                p.stock = Number((Number(p.stock) + qty).toFixed(3));
-                syncProductActiveCost(p);
-                if (!p.batches.length) p.cost = newCost;
-                p.updatedAt = Date.now();
-                const log = { id: `PO-${Date.now().toString().slice(-6)}-${i}`, timestamp: Date.now() + i, updatedAt: Date.now() + i, dateStr: poDate, timeStr, type: 'MASUK', prodId: p.id, prodName: p.name, unitType: p.unitType, qty, note: `${note} (HPP ${fmtRp(newCost)})${bNotes.length ? ' | ' + bNotes.join(', ') : ''}` };
-                stockLogs.unshift(log); enqueueSync('products', p); enqueueSync('stockLogs', log); count++;
+                applySingleItemPO(p, qty, newCost, batchesInput, poDate, timeStr, note, count++);
             });
+
+            // 2. Proses grup multi-item 1 HPP
+            document.querySelectorAll('#po-rows-container .po-group-card').forEach(grp => {
+                const grpCostRaw = Number(grp.querySelector('.po-grp-cost').value);
+                const grpExp = grp.querySelector('.po-grp-exp').value || '';
+                const grpAlert = Number(grp.querySelector('.po-grp-alert').value) || 90;
+                grp.querySelectorAll('.po-sub-row').forEach(row => {
+                    const p = products.find(x => String(x.id) === String(row.dataset.prodId));
+                    const qty = Number(row.querySelector('.po-sub-qty').value) || 0;
+                    if (!p || qty <= 0) return;
+                    const newCost = (!isNaN(grpCostRaw) && grpCostRaw >= 0) ? grpCostRaw : (Number(p.cost) || 0);
+                    const batchesInput = grpExp ? [{ qty, exp: grpExp, alert: grpAlert }] : [];
+                    applySingleItemPO(p, qty, newCost, batchesInput, poDate, timeStr, note, count++);
+                });
+            });
+
             if (!count) return alert("Isi minimal 1 jumlah masuk > 0.");
             saveLocal(); closeModal('modal-bulk-po'); renderAdmin(); renderCatalog(); alert(`${count} barang masuk tersimpan!`);
         }
@@ -1763,8 +1912,7 @@
             stockLogs.unshift(log); saveLocal(); enqueueSync('products', p); enqueueSync('stockLogs', log);
             closeModal('modal-stocklog'); renderAdmin(); renderCatalog();
         }
-
-        // --- 12. FILTER KALENDER, ADMIN, TOTAL ASET HPP & REFUND PER ITEM ---
+        // --- 12. FILTER KALENDER, ADMIN, UBAH HARGA MASSAL, ASET HPP & REFUND ---
         function getPresetBounds(preset, ref = new Date()) {
             const y = ref.getFullYear(), m = ref.getMonth(), dow = ref.getDay(), diffMon = dow === 0 ? 6 : dow - 1;
             if (preset === 'today') { const d = formatLocalDate(ref); return { fromStr: d, toStr: d, label: 'Hari Ini' }; }
@@ -1803,8 +1951,6 @@
                 grossProfit += Number(s.profit) || 0;
             });
 
-            // Hanya potong omset, modal & laba untuk retur yang nota aslinya berasal dari luar periode filter
-            // (Jika nota berasal dari periode yang sama, omset & labanya di fSales sudah otomatis berkurang saat refund)
             const crossPeriodReturns = fReturns.filter(r => {
                 const origDate = normalizeDateStr(r.origDateStr || '', false);
                 return origDate && !inRange(origDate, fromStr, toStr);
@@ -1836,6 +1982,63 @@
             return map;
         }
 
+        // --- FUNGSI CHECKBOX INVENTORI & UBAH HARGA MASSAL ---
+        function updateBulkPriceBar() {
+            const validIds = new Set(products.map(p => String(p.id)));
+            selectedInvIds.forEach(id => { if (!validIds.has(id)) selectedInvIds.delete(id); });
+            const cnt = selectedInvIds.size;
+            $('bulk-selected-count').innerText = cnt;
+            $('bulk-price-bar').classList.toggle('active', cnt > 0);
+        }
+        function toggleInvSelect(idStr, checked) {
+            if (checked) selectedInvIds.add(idStr);
+            else selectedInvIds.delete(idStr);
+            renderAdmin();
+        }
+        function toggleSelectAllVisible(checked) {
+            document.querySelectorAll('#admin-prod-list .inv-row-chk').forEach(cb => {
+                if (checked) selectedInvIds.add(cb.dataset.id);
+                else selectedInvIds.delete(cb.dataset.id);
+            });
+            renderAdmin();
+        }
+        function clearInvSelection() {
+            selectedInvIds.clear();
+            $('bulk-ecer-input').value = '';
+            $('bulk-grosir-input').value = '';
+            renderAdmin();
+        }
+        function applyBulkPriceUpdate() {
+            if (!selectedInvIds.size) return;
+            const ecerRaw = $('bulk-ecer-input').value.trim();
+            const grosirRaw = $('bulk-grosir-input').value.trim();
+            if (!ecerRaw && !grosirRaw) return alert("Isi minimal Harga Ecer baru atau Harga Grosir baru!");
+
+            const newEcer = ecerRaw !== '' ? Number(ecerRaw) : null;
+            const newGrosir = grosirRaw !== '' ? Number(grosirRaw) : null;
+            if ((newEcer !== null && (isNaN(newEcer) || newEcer <= 0)) || (newGrosir !== null && (isNaN(newGrosir) || newGrosir < 0))) {
+                return alert("Masukkan nominal harga yang valid!");
+            }
+
+            let updated = 0;
+            products.forEach(p => {
+                if (!selectedInvIds.has(String(p.id))) return;
+                if (newEcer !== null) p.price = newEcer;
+                if (newGrosir !== null) p.wholesalePrice = newGrosir;
+                p.updatedAt = Date.now();
+                enqueueSync('products', p);
+                updated++;
+            });
+
+            saveLocal();
+            const msgParts = [];
+            if (newEcer !== null) msgParts.push(`Ecer: ${fmtRp(newEcer)}`);
+            if (newGrosir !== null) msgParts.push(`Grosir: ${fmtRp(newGrosir)}`);
+            clearInvSelection();
+            renderCatalog();
+            alert(`Berhasil memperbarui ${updated} barang (${msgParts.join(' | ')})!`);
+        }
+
         function renderAdmin() {
             const { fromStr, toStr, label } = getCurrentFilterBounds();
             $('active-period-label').innerText = `Periode: ${label}${fromStr || toStr ? ` (${fromStr} s.d. ${toStr})` : ''}`;
@@ -1854,8 +2057,7 @@
             ) : rep.fSales;
             const salesCap = sq ? 25 : SALES_LIMIT;
             const visibleSales = showAllSales ? matchedSales : matchedSales.slice(0, salesCap);
-
-            $('admin-sales-list').innerHTML = !visibleSales.length
+        $('admin-sales-list').innerHTML = !visibleSales.length
                 ? `<p style="text-align:center;color:#94a3b8;padding:12px;font-size:0.8rem;">${sq ? `Tidak ada nota/barang "${esc(sqRaw.trim())}" pada periode ${esc(label)}.` : 'Belum ada transaksi pada periode ini.'}</p>`
                 : visibleSales.map(s => `<div class="nota-card">
                     <div class="nota-head">
@@ -1886,7 +2088,8 @@
                         }).join('') || `<small style="color:#94a3b8;">(Rincian item tidak tersedia pada nota lama)</small>`}
                     </div>
                 </div>`).join('');
-        const btnSales = $('btn-toggle-sales');
+
+            const btnSales = $('btn-toggle-sales');
             if (matchedSales.length > salesCap) {
                 btnSales.style.display = 'block';
                 btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
@@ -1911,19 +2114,32 @@
             const fProds = q ? products.filter(p => scoreMatch(p, q) > 0) : products;
             const invLimit = q ? 25 : COMPACT_LIMIT;
             const visibleProds = showAllInv ? fProds : fProds.slice(0, invLimit);
+            updateBulkPriceBar();
+
             $('admin-prod-list').innerHTML = visibleProds.map(p => {
+                const idStr = String(p.id);
+                const isSel = selectedInvIds.has(idStr);
                 const isW = p.unitType === 'kg', minS = p.minStock ?? (isW ? 2 : 5);
                 const tag = p.stock <= 0 ? `<span class="badge b-out">HABIS</span>` : p.stock <= minS ? `<span class="badge b-warn">TIPIS</span>` : '';
                 const bLayers = (p.batches || []).filter(b => Number(b.qty) > 0);
                 const hppQueue = new Set(bLayers.map(b => Number(b.cost ?? p.cost))).size > 1
                     ? `<div style="font-size:0.66rem;color:#0284c7;">Antrean HPP: ${bLayers.map(b => `${fmtRp(b.cost)} (${fmtQty(b.qty, p.unitType)})`).join(' → ')}</div>` : '';
                 const bInfo = bLayers.filter(b => b.expiryDate).map(b => `<div style="font-size:0.67rem;color:#64748b;">Exp: ${b.expiryDate} (${fmtQty(b.qty, p.unitType)})</div>`).join('');
-                return `<tr><td><b>${esc(p.plu || '-')}</b><br><small style="color:#64748b;">${isW ? 'Kg' : 'Pcs'}</small></td>
+                const grosirInfo = (!isW && Number(p.wholesalePrice) > 0) ? `<br><small style="color:var(--success);font-weight:bold;">Grosir: ${fmtRp(p.wholesalePrice)}</small>` : '';
+                return `<tr class="${isSel ? 'row-selected' : ''}">
+                    <td style="text-align:center;"><input type="checkbox" class="inv-chk inv-row-chk" data-id="${esc(idStr)}" ${isSel ? 'checked' : ''} onchange="toggleInvSelect('${esc(idStr)}', this.checked)"></td>
+                    <td><b>${esc(p.plu || '-')}</b><br><small style="color:#64748b;">${isW ? 'Kg' : 'Pcs'}</small></td>
                     <td><b>${esc(p.name)}</b> ${tag}${hppQueue}${bInfo}</td>
-                    <td><small style="color:#64748b;">HPP: ${fmtRp(p.cost)}</small><br><b style="color:var(--primary);">Jual: ${fmtRp(p.price)}</b></td>
+                    <td><small style="color:#64748b;">HPP: ${fmtRp(p.cost)}</small><br><b style="color:var(--primary);">Jual: ${fmtRp(p.price)}</b>${grosirInfo}</td>
                     <td><b>${fmtQty(p.stock, p.unitType)}</b></td>
                     <td><button style="color:var(--primary);border:none;background:none;font-weight:bold;display:block;margin-bottom:3px;" data-edit="${esc(p.id)}">Edit</button><button style="color:var(--danger);border:none;background:none;font-weight:bold;display:block;" data-del="${esc(p.id)}">Hapus</button></td></tr>`;
             }).join('');
+
+            const chkAll = $('chk-inv-all');
+            if (chkAll) {
+                chkAll.checked = visibleProds.length > 0 && visibleProds.every(p => selectedInvIds.has(String(p.id)));
+            }
+
             const btnInv = $('btn-toggle-inv');
             if (fProds.length > invLimit) {
                 btnInv.style.display = 'block';
@@ -2006,7 +2222,6 @@
             const btnAll = e.target.closest('[data-ref-all]');
             if (btnAll) return processRefund(btnAll.dataset.refAll, -1);
         });
-
         $('admin-prod-list').addEventListener('click', e => {
             const ed = e.target.closest('[data-edit]');
             if (ed) return openProdModal(ed.dataset.edit);
@@ -2110,9 +2325,14 @@
             saveLocal(); enqueueSync('products', prod); closeModal('modal-prod'); renderCatalog(); renderAdmin();
         }
         function deleteProd(id) {
-            if (confirm("Hapus barang ini?")) { products = products.filter(x => String(x.id) !== String(id)); saveLocal(); enqueueSync('products', id, 'delete'); renderAdmin(); renderCatalog(); }
+            if (confirm("Hapus barang ini?")) {
+                selectedInvIds.delete(String(id));
+                products = products.filter(x => String(x.id) !== String(id));
+                saveLocal(); enqueueSync('products', id, 'delete'); renderAdmin(); renderCatalog();
+            }
         }
-        // --- 14. CETAK STRUK & PDF PRESENTASI (DINAMIS MENGIKUTI NAMA TOKO) ---
+
+        // --- 14. CETAK STRUK & PDF PRESENTASI ---
         const buildSingleReceiptHTML = d => {
             const sName = (storeProfile.name || DEFAULT_STORE.name).toUpperCase();
             const sSub = (storeProfile.sub || '').trim();
