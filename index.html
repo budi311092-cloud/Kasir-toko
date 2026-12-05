@@ -22,7 +22,6 @@
         .num-btn { background:#1e293b; border:none; color:#fff; padding:16px; font-size:1.35rem; border-radius:12px; font-weight:bold; }
         .num-btn:active { background:var(--primary); }
         .forgot-pin-btn { margin-top:16px; background:rgba(56,189,248,0.12); border:1px solid #334155; color:#7dd3fc; padding:8px 14px; border-radius:999px; font-size:0.75rem; font-weight:bold; }
-        .forgot-pin-btn:active { background:rgba(56,189,248,0.25); }
 
         /* HEADER */
         header { background:var(--dark); color:#fff; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; gap:6px; flex-wrap:wrap; }
@@ -42,8 +41,9 @@
         /* KASIR */
         .pos-left { flex:1.5; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
         .quick-banners { display:grid; grid-template-columns:1fr 1fr; gap:6px; flex-shrink:0; }
-        .pending-banner { width:100%; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:7px 9px; border-radius:10px; font-weight:bold; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:left; }
-        .history-banner { width:100%; background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:7px 9px; border-radius:10px; font-weight:bold; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:left; }
+        .pending-banner, .history-banner { width:100%; padding:7px 9px; border-radius:10px; font-weight:bold; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:left; }
+        .pending-banner { background:#fffbeb; border:1px solid #f59e0b; color:#92400e; }
+        .history-banner { background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; }
         .count-tag { background:var(--warning); color:#fff; padding:2px 7px; border-radius:999px; font-size:0.66rem; white-space:nowrap; }
         .count-tag.blue { background:var(--primary); }
         .search-bar { position:relative; flex-shrink:0; }
@@ -125,8 +125,9 @@
         .batch-row { display:grid; grid-template-columns:1fr 1.2fr 1.1fr auto; gap:5px; align-items:center; margin-bottom:5px; }
         .pm-btn { padding:9px; border:2px solid #e2e8f0; border-radius:8px; background:#fff; font-weight:bold; text-align:center; font-size:0.82rem; }
         .pm-btn.active { border-color:var(--primary); background:#eff6ff; color:var(--primary); }
-        .quick-cash { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:7px; }
-        .qc-btn { padding:7px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-weight:bold; }
+        .quick-cash { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:7px; }
+        .qc-btn { padding:8px 6px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-weight:bold; }
+        .qc-btn.exact { background:#ecfdf5; border-color:#86efac; color:#166534; }
         .print-opt { display:none; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 10px; border-radius:8px; margin-bottom:10px; font-size:0.82rem; font-weight:bold; color:#1e3a8a; cursor:pointer; }
         .print-opt input { width:17px; height:17px; accent-color:var(--primary); }
         .btn-sm { border:none; border-radius:7px; padding:6px 10px; font-size:0.73rem; font-weight:bold; color:#fff; }
@@ -311,10 +312,11 @@
                 <button id="btn-toggle-inv" class="toggle-more-btn" style="display:none;" onclick="showAllInv=!showAllInv; renderAdmin();"></button>
             </div>
 
-            <!-- RIWAYAT RETUR & STOK -->
+            <!-- RIWAYAT RETUR RINGKAS (3 TERBARU) -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:4px;">Riwayat Retur Layak Jual (Terpotong di Tanggal Proses)</h3>
                 <div style="overflow-x:auto;"><table><thead><tr><th>Tgl Retur</th><th>Nota</th><th>Barang</th><th>Omset</th><th>Pot. Laba</th><th>Alasan</th></tr></thead><tbody id="admin-returnlog-list"></tbody></table></div>
+                <button id="btn-toggle-ret" class="toggle-more-btn" style="display:none;" onclick="showAllRet=!showAllRet; renderAdmin();"></button>
             </div>
 
             <div class="card">
@@ -401,7 +403,6 @@
         <div id="sb-items-list" style="max-height:30vh; overflow-y:auto; margin-bottom:9px;"></div>
 
         <div class="grid-2">
-            <!-- NOTA 1 (UTAMA) -->
             <div class="sb-bill-box">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <b style="font-size:0.84rem; color:var(--dark);">🧾 NOTA 1 (UTAMA)</b>
@@ -431,7 +432,6 @@
                 </div>
             </div>
 
-            <!-- NOTA 2 (PISAH) -->
             <div class="sb-bill-box b2">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <b style="font-size:0.84rem; color:var(--primary);">🧾 NOTA 2 (PISAH)</b>
@@ -510,7 +510,6 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
-
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
         <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
@@ -522,6 +521,7 @@
         <button onclick="addPORow()" style="width:100%; padding:8px; background:#eff6ff; color:var(--primary); border:1px dashed var(--primary); border-radius:8px; font-weight:bold; margin-bottom:9px;">+ Tambah Baris Barang</button>
         <div class="grid-2"><button onclick="closeModal('modal-bulk-po')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveBulkPO()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN STOK MASUK</button></div>
     </div></div>
+
     <div class="modal" id="modal-stocklog"><div class="modal-content">
         <h3 style="margin-bottom:9px;">Catat Barang Susut / Rusak</h3>
         <div class="fg"><label>Tanggal Susut</label><input type="date" id="sl-date"></div>
@@ -543,12 +543,7 @@
             <button class="pm-btn" id="bank-mandiri" onclick="setBank('pay','MANDIRI')">MANDIRI</button>
         </div>
         <div class="fg"><label>Nominal Dibayar (Rp)</label><input type="number" id="pay-input" oninput="calcChange()">
-            <div class="quick-cash">
-                <button class="qc-btn" onclick="$('pay-input').value=getCartTotal(); calcChange();">Uang Pas</button>
-                <button class="qc-btn" onclick="addCash(10000)">+10rb</button><button class="qc-btn" onclick="addCash(20000)">+20rb</button>
-                <button class="qc-btn" onclick="addCash(50000)">+50rb</button><button class="qc-btn" onclick="addCash(100000)">+100rb</button>
-                <button class="qc-btn" style="color:var(--danger);" onclick="$('pay-input').value=''; calcChange();">Clear</button>
-            </div>
+            <div class="quick-cash" id="pay-quick-btns"></div>
         </div>
         <div class="fg"><label>Nama Pelanggan <span id="cust-req-tag" style="color:#64748b;font-weight:normal;">(Opsional)</span></label><input id="cust-name" placeholder="Nama pelanggan (wajib jika kurang bayar)"></div>
         <div id="underpaid-box" style="display:none; background:#fffbeb; border:1px solid #f59e0b; padding:8px 10px; border-radius:8px; margin-bottom:9px;">
@@ -579,8 +574,8 @@
             <button class="pm-btn" id="sbank-mandiri" onclick="setBank('settle','MANDIRI')">MANDIRI</button>
         </div>
         <div class="fg"><label>Nominal Bayar / Cicilan (Rp)</label><input type="number" id="settle-amount" oninput="calcSettleChange()">
-            <div class="quick-cash" style="grid-template-columns:1fr 1fr;">
-                <button class="qc-btn" onclick="$('settle-amount').value=activeSettleCustomer.totalRemaining; calcSettleChange();">Bayar Lunas</button>
+            <div class="quick-cash">
+                <button class="qc-btn exact" onclick="$('settle-amount').value=activeSettleCustomer.totalRemaining; calcSettleChange();">Bayar Lunas</button>
                 <button class="qc-btn" style="color:var(--danger);" onclick="$('settle-amount').value=''; calcSettleChange();">Clear</button>
             </div>
         </div>
@@ -607,6 +602,10 @@
             <div class="fg"><label id="lbl-p-stock">Stok Saat Ini</label><input type="number" step="0.001" id="p-stock" value="0"></div>
             <div class="fg"><label>Batas Stok Tipis</label><input type="number" step="0.1" id="p-minstock" value="5"></div>
         </div>
+        <div class="grid-2" id="p-exp-group">
+            <div class="fg"><label>Tgl Expired (Opsional)</label><input type="date" id="p-exp"></div>
+            <div class="fg"><label>Alert Retur</label><select id="p-alert"><option value="90" selected>3 Bln (90 Hr)</option><option value="30">1 Bln (30 Hr)</option><option value="14">14 Hari</option></select></div>
+        </div>
         <div class="grid-2"><button onclick="closeModal('modal-prod')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveProduct()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN</button></div>
     </div></div>
 
@@ -620,7 +619,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "8605420305:AAFvVkxrqCRp-xsWakwD49uTSuOSLtvggTk";
         const TG_CHAT_ID = "8563167649";
-        const SCHEMA_VER = "v9.9.9", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
+        const SCHEMA_VER = "v9.9.9", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -659,7 +658,7 @@
         let payState = { pay: { method: 'TUNAI', bank: 'BCA' }, settle: { method: 'TUNAI', bank: 'BCA' } };
         let sbPay = { 1: { method: 'TUNAI', bank: 'BCA' }, 2: { method: 'TUNAI', bank: 'BCA' } }, sbTotals = { 1: 0, 2: 0 };
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
-        let showAllExp = false, showAllInv = false, showAllSales = false, showAllAsset = false, pdfPreviewMode = 'full';
+        let showAllExp = false, showAllInv = false, showAllSales = false, showAllRet = false, showAllAsset = false, pdfPreviewMode = 'full';
 
         function applyStoreBranding() {
             const sName = (storeProfile?.name || DEFAULT_STORE.name).trim() || DEFAULT_STORE.name;
@@ -677,7 +676,6 @@
             k === 'MASUK' ? `<button class="num-btn" style="background:var(--primary);font-size:0.86rem;" onclick="checkPin()">MASUK</button>` :
             `<button class="num-btn" onclick="pressPin('${k}')">${k}</button>`
         ).join('');
-
         // --- 2. TANGGAL LOKAL (WIB) & BATCH HPP / KADALUARSA ---
         const formatLocalDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const addDaysToDateStr = (dateStr, days) => { const [y, m, d] = dateStr.split('-').map(Number); return formatLocalDate(new Date(y, m - 1, d + days, 12)); };
@@ -854,7 +852,7 @@
                 if (ex) { ex.expiryDate = expDate; ex.batasRetur = batasRetur; ex.alertDays = alertDays; }
                 else prod.batches.push({ id: bId, qty: bQty, cost: Number(prod.cost) || 0, expiryDate: expDate, batasRetur, alertDays });
             });
-                }
+        }
         // --- 4. FIREBASE CLOUD SYNC ---
         async function fetchTO(url, opt = {}, ms = 7500) {
             const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
@@ -1192,6 +1190,7 @@
                 if (p) { p.unitType === 'kg' ? openWeighModal(p) : addToCart(p); clearSearch(); }
             });
         }
+
         // --- 7B. 3 HISTORI TRANSAKSI TERAKHIR (KHUSUS CETAK NOTA SAJA TANPA RETUR) ---
         function getLastThreeReceipts() {
             return sales
@@ -1249,7 +1248,6 @@
                 isSettled: String(s.method || '').includes('[LUNAS]')
             });
         });
-
         // --- 8. KERANJANG & TIMBANG ---
         function openWeighModal(p) {
             activeWeighProd = p;
@@ -1331,6 +1329,30 @@
         }
 
         // --- 9. CHECKOUT, SPLIT BILL & RECORD BUILDER ---
+        function getNextDenomAbove(total) {
+            const t = Math.max(0, Math.round(Number(total) || 0));
+            const base = Math.floor(t / 100000) * 100000;
+            const rem = t - base;
+            const steps = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
+            for (const s of steps) {
+                if (rem < s) return base + s;
+            }
+            return base + 100000;
+        }
+
+        function renderQuickCashOptions(total) {
+            const above = getNextDenomAbove(total);
+            const presets = [
+                { label: `Uang Pas (${fmtRp(total)})`, val: total, exact: true },
+                { label: fmtRp(above), val: above },
+                { label: fmtRp(50000), val: 50000 },
+                { label: fmtRp(100000), val: 100000 }
+            ];
+            $('pay-quick-btns').innerHTML = presets.map(p =>
+                `<button type="button" class="qc-btn ${p.exact ? 'exact' : ''}" onclick="$('pay-input').value=${p.val}; calcChange();">${p.label}</button>`
+            ).join('');
+        }
+
         function setMethod(ctx, m) {
             payState[ctx].method = m;
             const p = ctx === 'pay' ? 'pm' : 'spm', box = ctx === 'pay' ? 'bank-selection' : 'settle-bank-box';
@@ -1349,15 +1371,16 @@
             cart = cart.filter(c => c.qty > 0);
             renderCart();
             if (!cart.length) return;
+            const total = getCartTotal();
             const isAdmin = activeSession?.role === 'ADMIN';
             $('opt-print-checkout').style.display = isAdmin ? 'flex' : 'none';
             $('chk-print-checkout').checked = true;
             $('btn-finish-pay').innerText = 'SELESAI & CETAK';
-            $('pay-total-display').innerText = fmtRp(getCartTotal());
+            $('pay-total-display').innerText = fmtRp(total);
             $('pay-input').value = $('cust-name').value = '';
+            renderQuickCashOptions(total);
             setMethod('pay', 'TUNAI'); calcChange(); $('modal-checkout').style.display = 'flex';
         }
-        function addCash(a) { $('pay-input').value = (Number($('pay-input').value) || 0) + a; calcChange(); }
         function calcChange() {
             const diff = (Number($('pay-input').value) || 0) - getCartTotal();
             $('change-label').innerText = diff >= 0 ? "Kembalian:" : "Kurang Bayar:";
@@ -1423,8 +1446,8 @@
             else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan tanpa cetak nota.`);
 
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-checkout');
-        }
-        // --- 9B. SPLIT BILL (PISAH NOTA) ---
+    }
+     // --- 9B. SPLIT BILL (PISAH NOTA) ---
         function openSplitBillModal() {
             cart = cart.filter(c => c.qty > 0);
             renderCart();
@@ -1745,7 +1768,8 @@
             const fSales = sales.filter(s => !s.refunded && inRange(ensureRecordDateStr(s), fromStr, toStr))
                 .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             const fLogs = stockLogs.filter(l => inRange(ensureRecordDateStr(l), fromStr, toStr));
-            const fReturns = returnLogs.filter(r => inRange(ensureRecordDateStr(r), fromStr, toStr));
+            const fReturns = returnLogs.filter(r => inRange(ensureRecordDateStr(r), fromStr, toStr))
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             let cash = 0, noncash = 0, modal = 0, profit = 0;
             fSales.forEach(s => {
                 if (s.method?.includes('NONTUNAI')) noncash += Number(s.total) || 0; else cash += Number(s.total) || 0;
@@ -1819,7 +1843,8 @@
                         }).join('') || `<small style="color:#94a3b8;">(Rincian item tidak tersedia pada nota lama)</small>`}
                     </div>
                 </div>`).join('');
-        const btnSales = $('btn-toggle-sales');
+
+            const btnSales = $('btn-toggle-sales');
             if (matchedSales.length > salesCap) {
                 btnSales.style.display = 'block';
                 btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
@@ -1862,10 +1887,17 @@
                 btnInv.style.display = 'block';
                 btnInv.innerText = showAllInv ? `Ringkas (${invLimit} Barang)` : `Tampilkan Semua (${fProds.length} Barang)`;
             } else btnInv.style.display = 'none';
-
-            $('admin-returnlog-list').innerHTML = rep.fReturns.slice(0, 25).map(r =>
+        // RIWAYAT RETUR RINGKAS (3 TERBARU)
+            const visibleReturns = showAllRet ? rep.fReturns : rep.fReturns.slice(0, RET_LIMIT);
+            $('admin-returnlog-list').innerHTML = visibleReturns.map(r =>
                 `<tr><td><small>${ensureRecordDateStr(r)}</small></td><td><b>${esc(r.origSaleId)}</b></td><td>${esc(r.prodName)} (${fmtQty(r.qty, r.unitType)})</td><td style="color:var(--danger);">-${fmtRp(r.refundAmount)}</td><td style="color:var(--danger);">-${fmtRp(r.profitDelta)}</td><td>${esc(r.reason)}</td></tr>`
             ).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada retur layak jual.</td></tr>`;
+
+            const btnRet = $('btn-toggle-ret');
+            if (rep.fReturns.length > RET_LIMIT) {
+                btnRet.style.display = 'block';
+                btnRet.innerText = showAllRet ? `Ringkas (${RET_LIMIT} Retur Terbaru)` : `Tampilkan Semua (${rep.fReturns.length} Retur)`;
+            } else btnRet.style.display = 'none';
 
             $('admin-stocklog-list').innerHTML = rep.fLogs.slice(0, 25).map(l =>
                 `<tr><td><small>${ensureRecordDateStr(l)}</small></td><td><span class="badge ${l.type==='MASUK'?'b-weigh':'b-out'}">${l.type}</span></td><td><b>${esc(l.prodName)}</b></td><td>${l.type==='MASUK'?'+':'-'}${fmtQty(l.qty, l.unitType)}</td><td>${esc(l.note)}</td></tr>`
@@ -1937,6 +1969,7 @@
             const dl = e.target.closest('[data-del]');
             if (dl) return deleteProd(dl.dataset.del);
         });
+
         function processRefund(saleId, itemIdx) {
             if (activeSession?.role !== 'ADMIN') return alert("Akses ditolak! Hanya Owner / Admin yang dapat melakukan refund.");
             const s = sales.find(x => String(x.id) === String(saleId));
@@ -1989,7 +2022,6 @@
             enqueueSync('sales', s);
             saveLocal(); renderAdmin(); renderCatalog();
         }
-
         // --- 13. PRODUK CRUD ---
         function toggleProdUnitLabels() {
             const w = $('p-unit-type').value === 'kg';
@@ -2006,6 +2038,8 @@
             $('p-cost').value = p?.cost || 0; $('p-price').value = p?.price || '';
             $('p-wholesale').value = p?.wholesalePrice || 0; $('p-stock').value = p?.stock ?? 0;
             $('p-minstock').value = p?.minStock ?? 5;
+            $('p-exp-group').style.display = p ? 'none' : 'grid';
+            $('p-exp').value = ''; $('p-alert').value = '90';
             toggleProdUnitLabels(); $('modal-prod').style.display = 'flex';
         }
         function saveProduct() {
@@ -2022,6 +2056,8 @@
                 products[idx] = prod;
             } else {
                 prod = normalizeProductBatches({ id: Date.now(), unitType, plu, name, cost, price, wholesalePrice, stock, minStock, updatedAt: Date.now() });
+                const exp = $('p-exp').value, alertDays = Number($('p-alert').value) || 90;
+                if (exp && stock > 0) returnBatchStock(prod, stock, exp, alertDays, addDaysToDateStr(exp, -alertDays), cost);
                 products.push(prod);
             }
             saveLocal(); enqueueSync('products', prod); closeModal('modal-prod'); renderCatalog(); renderAdmin();
@@ -2088,7 +2124,8 @@
             const top20 = [...all].sort((a, b) => b.omzet - a.omzet || b.qty - a.qty).slice(0, 20);
             const slow10 = [...all].sort((a, b) => a.qty - b.qty || a.omzet - b.omzet).slice(0, 10);
             const tblRows = (arr, empty) => arr.length ? arr.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.name)}</td><td class="tr-r">${fmtQty(b.qty, b.u)}</td><td class="tr-r">${fmtRp(b.omzet)}</td><td class="tr-r">${fmtQty(b.stock, b.u)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;">${empty}</td></tr>`;
-        return `${header}
+
+            return `${header}
             <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
             <tr><td class="tr-r"><b>${fmtRp(rep.cash)}</b></td><td class="tr-r"><b>${fmtRp(rep.noncash)}</b></td><td class="tr-r"><b>${fmtRp(rep.cash + rep.noncash)}</b></td><td class="tr-r">${fmtRp(rep.modal)}</td><td class="tr-r">-${fmtRp(rep.retCut)}</td><td class="tr-r"><b>${fmtRp(rep.profit)}</b></td><td class="tr-r"><b>${fmtRp(rep.piutang)}</b></td></tr></table>
             <h3>1. 20 Barang Paling Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Stok Akhir</th></tr></thead><tbody>${tblRows(top20, 'Kosong')}</tbody></table>
