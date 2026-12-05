@@ -52,8 +52,8 @@
         .prod-card h4 { font-size:0.84rem; margin-bottom:4px; color:#0f172a; line-height:1.25; }
         .prod-card .price { font-weight:bold; color:var(--primary); font-size:0.88rem; }
         .prod-card .stock { font-size:0.7rem; color:#64748b; margin-top:4px; }
-        .badge { display:inline-block; font-size:0.62rem; padding:2px 5px; border-radius:4px; font-weight:bold; }
-        .b-weigh { background:#dcfce7; color:#166534; margin-bottom:4px; }
+        .badge { display:inline-block; font-size:0.62rem; padding:2px 6px; border-radius:4px; font-weight:bold; }
+        .b-weigh, .b-ok { background:#dcfce7; color:#166534; }
         .b-warn { background:#fef3c7; color:#92400e; }
         .b-out { background:#fee2e2; color:#991b1b; }
         .b-exp { background:#ffedd5; color:#9a3412; }
@@ -146,8 +146,7 @@
             <button class="tab-btn" style="background:var(--danger); color:#fff;" onclick="logout()">KELUAR</button>
         </div>
     </header>
-
-    <!-- KASIR VIEW -->
+   <!-- KASIR VIEW -->
     <div id="view-kasir" class="main-view active">
         <div class="pos-left">
             <button class="pending-banner" onclick="openPendingModal()">
@@ -179,6 +178,7 @@
             </div>
         </div>
     </div>
+
     <!-- ADMIN VIEW -->
     <div id="view-admin" class="main-view">
         <div class="admin-container">
@@ -186,7 +186,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3 style="font-size:1rem;">Laporan & Keuangan (Rekap s.d. 2 Tahun)</h3>
-                        <small style="color:#64748b; font-size:0.74rem;" id="active-period-label">Semua Data (Maks. 2 Tahun)</small>
+                        <small style="color:#64748b; font-size:0.74rem;" id="active-period-label">Hari Ini</small>
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <button class="btn-sm" style="background:var(--success);" onclick="exportPDFReport()">📄 PDF Presentasi</button>
@@ -196,14 +196,14 @@
                 </div>
                 <div class="filter-row">
                     <select id="date-preset-select" onchange="applyDatePreset()">
-                        <option value="all">Semua (Maks. 2 Tahun)</option>
-                        <option value="today">Hari Ini</option>
+                        <option value="today" selected>Hari Ini</option>
                         <option value="this_week">Minggu Ini (Senin – Minggu)</option>
                         <option value="last_week">Minggu Kemarin (Senin – Minggu)</option>
                         <option value="this_month">Bulan Ini (Tgl 1 – Akhir Bulan)</option>
                         <option value="last_month">Bulan Kemarin (Tgl 1 – Akhir Bulan)</option>
                         <option value="this_year">Tahun Ini (1 Jan – 31 Des)</option>
                         <option value="last_year">Tahun Kemarin (1 Jan – 31 Des)</option>
+                        <option value="all">Semua (Maks. 2 Tahun)</option>
                         <option value="custom">Kustom (Dari – Sampai)</option>
                     </select>
                     <label style="font-size:0.75rem; color:#64748b;">Dari:</label>
@@ -224,12 +224,18 @@
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <h3 style="font-size:1rem;">⏰ Pengingat Kadaluarsa (Per Batch Supplier)</h3>
-                        <small style="color:#64748b; font-size:0.72rem;">Bawaan default 3 bulan (90 hari) atau sesuai batas hari per batch supplier.</small>
+                        <h3 style="font-size:1rem;">⏳ Kontrol Expired & Batas Retur (Per Batch)</h3>
+                        <small style="color:#64748b; font-size:0.72rem;">Default batas retur 3 bulan (90 hari) sebelum exp atau sesuai kebijakan supplier.</small>
                     </div>
-                    <button class="btn-sm" style="background:#ea580c;" onclick="sendExpiryTelegram(true)">📣 Kirim Alert Exp ke Telegram</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <select id="expiry-filter-mode" onchange="renderAdmin()" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.75rem; background:#fff;">
+                            <option value="all">Tampilkan Semua Batch</option>
+                            <option value="due">Hanya Mendekati Exp / Siap Retur</option>
+                        </select>
+                        <button class="btn-sm" style="background:#ea580c;" onclick="sendExpiryTelegram(true)">📣 Kirim Alert ke Telegram</button>
+                    </div>
                 </div>
-                <div style="overflow-x:auto;"><table><thead><tr><th>Produk</th><th>Tgl Exp</th><th>Sisa Batch</th><th>Alert</th><th>Status</th></tr></thead><tbody id="admin-expiry-list"></tbody></table></div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>Produk</th><th>Jml Batch</th><th>Tgl Exp</th><th>Batas Retur</th><th>Status</th></tr></thead><tbody id="admin-expiry-list"></tbody></table></div>
             </div>
 
             <div class="card">
@@ -271,8 +277,7 @@
             </div>
         </div>
     </div>
-
-    <!-- MODALS -->
+   <!-- MODALS -->
     <div class="modal" id="modal-weigh"><div class="modal-content">
         <h3 id="weigh-prod-name">Produk Timbang</h3>
         <p id="weigh-prod-rate" style="font-size:0.84rem; color:var(--primary); font-weight:bold; margin-bottom:12px;"></p>
@@ -348,6 +353,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3>Daftar Belum Bayar / Kurang Bayar</h3><button onclick="closeModal('modal-pending')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button></div>
         <div id="pending-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div></div>
+
     <div class="modal" id="modal-settle"><div class="modal-content">
         <h3 style="margin-bottom:10px;">Pelunasan / Cicilan Kurang Bayar</h3>
         <div id="settle-info" style="background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:10px; font-size:0.83rem;"></div>
@@ -394,15 +400,21 @@
 
     <div id="receipt-area" style="display:none;"></div>
     <div id="pdf-report-area" style="display:none;"></div>
-
     <script>
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
-        // --- 1. KONFIGURASI & HELPER ---
+        // --- 1. KONFIGURASI & PEMBERSIHAN CACHE MIGRASI ---
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "";   // Isi Token Bot Telegram Owner
         const TG_CHAT_ID = ""; // Isi Chat ID Telegram Owner
+        const SCHEMA_VER = "v9.9.2";
         const DETAIL_MAX_DAYS = 150, REPORT_MAX_DAYS = 730, MAX_ADMIN_ROWS = 50;
+
+        // Reset cache lokal lama sekali saja agar pemetaan pos_laporan & pos_expired ditarik bersih
+        if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
+            ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
+            localStorage.setItem('mk_schema_ver', SCHEMA_VER);
+        }
 
         const $ = id => document.getElementById(id);
         const fmtRp = n => `Rp ${Math.round(Number(n) || 0).toLocaleString('id-ID')}`;
@@ -411,6 +423,13 @@
         const closeModal = id => $(id).style.display = 'none';
         const timers = {};
         const debounce = (fn, ms = 90) => { clearTimeout(timers[fn.name]); timers[fn.name] = setTimeout(fn, ms); };
+        const toNum = v => {
+            if (typeof v === 'number') return isNaN(v) ? 0 : v;
+            if (!v) return 0;
+            const cleaned = String(v).replace(/[^0-9.-]/g, '');
+            const n = Number(cleaned);
+            return isNaN(n) ? 0 : n;
+        };
 
         const DEFAULT_ACCOUNTS = {
             admin: { name: "Owner / Admin", pin: "889900", role: "ADMIN" },
@@ -441,21 +460,30 @@
             `<button class="num-btn" onclick="pressPin('${k}')">${k}</button>`
         ).join('');
 
-        // --- 2. TANGGAL KALENDER & NORMALISASI BATCH ---
+        // --- 2. TANGGAL KALENDER LOKAL (WIB) & BATCH KADALUARSA ---
         function formatLocalDate(d = new Date()) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-        function normalizeDateStr(val) {
-            if (!val) return formatLocalDate();
+        function addDaysToDateStr(dateStr, days) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return formatLocalDate(new Date(y, m - 1, d + days, 12));
+        }
+        function normalizeDateStr(val, fallbackToday = true) {
+            if (!val) return fallbackToday ? formatLocalDate() : '';
             if (typeof val === 'number') return formatLocalDate(new Date(val));
             const s = String(val).trim();
-            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+                const dt = new Date(s);
+                return isNaN(dt) ? s.slice(0, 10) : formatLocalDate(dt);
+            }
             const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
             if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
             const parsed = new Date(s);
-            return isNaN(parsed) ? formatLocalDate() : formatLocalDate(parsed);
+            if (!isNaN(parsed)) return formatLocalDate(parsed);
+            return fallbackToday ? formatLocalDate() : '';
         }
-        const ensureRecordDateStr = r => normalizeDateStr(r?.dateStr || r?.tanggal || r?.date || r?.timestamp);
+        const ensureRecordDateStr = r => normalizeDateStr(r?.dateStr || r?.waktu || r?.tanggal || r?.date || r?.timestamp, true);
         const daysBetween = (aStr, bStr) => {
             const [y1, m1, d1] = normalizeDateStr(aStr).split('-').map(Number);
             const [y2, m2, d2] = normalizeDateStr(bStr).split('-').map(Number);
@@ -464,7 +492,8 @@
 
         function normalizeProductBatches(p) {
             if (!Array.isArray(p.batches)) {
-                p.batches = Number(p.stock) > 0 ? [{ id: "B-" + p.id, qty: Number(p.stock), expiryDate: p.expiryDate || "", alertDays: p.alertDays ?? 90 }] : [];
+                const exp = normalizeDateStr(p.tanggalExp || p.expiryDate || '', false);
+                p.batches = Number(p.stock) > 0 && exp ? [{ id: "B-" + p.id, qty: Number(p.stock), expiryDate: exp, batasRetur: normalizeDateStr(p.batasRetur || '', false), alertDays: p.alertDays ?? 90 }] : [];
             }
             return p;
         }
@@ -481,16 +510,17 @@
             }
             p.batches = sorted.filter(b => Number(b.qty) > 0.0001);
         }
-        function returnBatchStock(p, qty, expiryDate = "", alertDays = 90) {
+        function returnBatchStock(p, qty, expiryDate = "", alertDays = 90, batasRetur = "") {
             normalizeProductBatches(p);
             const add = Number(qty) || 0;
             if (add <= 0) return;
-            const ex = p.batches.find(b => (b.expiryDate || "") === (expiryDate || ""));
+            const exp = normalizeDateStr(expiryDate, false);
+            const ex = p.batches.find(b => (b.expiryDate || "") === exp);
             if (ex) ex.qty = Number(((Number(ex.qty) || 0) + add).toFixed(3));
-            else p.batches.push({ id: "B-" + Date.now() + "-" + Math.floor(Math.random() * 999), qty: add, expiryDate: expiryDate || "", alertDays });
+            else p.batches.push({ id: "B-" + Date.now() + "-" + Math.floor(Math.random() * 999), qty: add, expiryDate: exp, batasRetur: normalizeDateStr(batasRetur, false), alertDays });
         }
 
-        // --- 3. PEMETAAN DATA LAMA v8.4.5 (pos_produk, pos_laporan, pos_expired) ---
+        // --- 3. PEMETAAN AKURAT STRUKTUR FIREBASE v8.4.5 (pos_produk, pos_laporan, pos_expired) ---
         function parseNodeEntries(raw) {
             if (!raw) return [];
             if (Array.isArray(raw)) return raw.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === 'object');
@@ -499,93 +529,113 @@
         }
 
         function mapLegacyProduct(raw, key) {
-            const name = String(raw.name ?? raw.nama ?? raw.namaBarang ?? '').trim();
+            const name = String(raw.nama ?? raw.name ?? raw.namaBarang ?? '').trim();
             if (!name) return null;
-            const rawId = raw.id ?? key;
-            const numId = Number(rawId);
+            const rawId = raw.id ?? key, numId = Number(rawId);
             const id = !isNaN(numId) && String(numId) === String(rawId) ? numId : String(rawId);
             const unitType = (raw.unitType === 'kg' || String(raw.satuan || '').toLowerCase() === 'kg') ? 'kg' : 'pcs';
-            const price = Number(raw.price ?? raw.ecer ?? raw.hargaEcer ?? raw.harga ?? 0) || 0;
-            const wholesalePrice = Number(raw.wholesalePrice ?? raw.grosir ?? raw.hargaGrosir ?? price) || 0;
-            const cost = Number(raw.cost ?? raw.modal ?? raw.cogs ?? raw.hpp ?? 0) || 0;
-            const stock = Number(raw.stock ?? raw.stok ?? raw.qty ?? raw.jumlah ?? 0) || 0;
+            const price = toNum(raw.ecer ?? raw.hargaEcer ?? raw.price ?? raw.harga ?? raw.hargaJual);
+            const wholesalePrice = toNum(raw.grosir ?? raw.hargaGrosir ?? raw.wholesalePrice ?? price);
+            const cost = toNum(raw.modal ?? raw.cogs ?? raw.hpp ?? raw.cost ?? raw.hargaModal);
+            const stock = toNum(raw.stok ?? raw.stock ?? raw.qty ?? raw.jumlah);
             return normalizeProductBatches({
                 id, unitType, name, cost, price, wholesalePrice, stock,
-                plu: String(raw.plu ?? raw.kode ?? raw.barcode ?? '').trim(),
-                minStock: Number(raw.minStock ?? raw.minStok ?? (unitType === 'kg' ? 2 : 5)),
+                plu: String(raw.plu ?? raw.kode ?? raw.kodeBarang ?? raw.barcode ?? '').trim(),
+                minStock: toNum(raw.minStok ?? raw.minStock) || (unitType === 'kg' ? 2 : 5),
                 batches: Array.isArray(raw.batches) ? raw.batches : undefined,
                 updatedAt: Number(raw.updatedAt ?? raw.timestamp ?? 1)
             });
         }
 
         function mapLegacyLaporan(raw, key) {
-            const id = String(raw.id ?? raw.nota ?? raw.noNota ?? key);
-            if (settledLegacyIds[id]) return null;
-            const dateStr = ensureRecordDateStr(raw);
-            const ts = Number(raw.timestamp) || new Date(dateStr + 'T12:00:00').getTime();
-            const rawItems = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.keranjang) ? raw.keranjang : (Array.isArray(raw.barang) ? raw.barang : []));
-            const items = rawItems.map(i => ({
-                id: i.id ?? i.prodId ?? Date.now(),
-                name: String(i.name ?? i.nama ?? 'Barang'),
-                unitType: i.unitType === 'kg' || i.satuan === 'kg' ? 'kg' : 'pcs',
-                qty: Number(i.qty ?? i.jumlah ?? 1) || 1,
-                price: Number(i.price ?? i.harga ?? 0) || 0,
-                cost: Number(i.cost ?? i.modal ?? i.hpp ?? 0) || 0,
-                priceType: i.priceType || 'ecer'
-            }));
-            const total = Number(raw.total ?? raw.totalBelanja ?? raw.grandTotal ?? items.reduce((s, i) => s + i.price * i.qty, 0)) || 0;
-            const cost = Number(raw.cost ?? raw.totalModal ?? raw.modal ?? items.reduce((s, i) => s + i.cost * i.qty, 0)) || 0;
-            const paid = Number(raw.paid ?? raw.dibayar ?? raw.bayar ?? (raw.remaining ? total - Number(raw.remaining) : total)) || 0;
-            const statusStr = String(raw.status ?? '').toLowerCase();
-            const remaining = raw.remaining !== undefined ? Number(raw.remaining) : (statusStr.includes('belum') || statusStr.includes('kurang') ? Math.max(0, total - paid) : 0);
-            const customer = String(raw.customer ?? raw.pelanggan ?? raw.namaPelanggan ?? '').trim();
-            const method = String(raw.method ?? raw.metode ?? raw.pembayaran ?? 'TUNAI');
-            const cashier = String(raw.cashier ?? raw.kasir ?? 'Admin');
+            const id = String(raw.idNota ?? raw.id ?? raw.nota ?? key);
+            if (settledLegacyIds[id] || raw.refunded === true) return null;
 
-            if (remaining > 0 && customer) {
+            const dateStr = ensureRecordDateStr(raw);
+            const parsedTime = raw.waktu ? new Date(raw.waktu) : null;
+            const ts = parsedTime && !isNaN(parsedTime) ? parsedTime.getTime() : (Number(raw.timestamp) || new Date(dateStr + 'T12:00:00').getTime());
+            const timeStr = parsedTime && !isNaN(parsedTime) ? parsedTime.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : (raw.timeStr || '');
+
+            const rawItems = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.keranjang) ? raw.keranjang : []);
+            const items = rawItems.map(i => {
+                const qty = toNum(i.qty ?? i.jumlah ?? 1) || 1;
+                const price = toNum(i.harga ?? i.price ?? i.hargaJual);
+                const cost = toNum(i.modal ?? i.cogs ?? i.hpp ?? i.cost);
+                const sub = i.subtotal !== undefined ? toNum(i.subtotal) : undefined;
+                return {
+                    id: i.id ?? i.prodId ?? Date.now(),
+                    name: String(i.nama ?? i.name ?? 'Barang'),
+                    unitType: i.unitType === 'kg' || String(i.satuan || '').toLowerCase() === 'kg' ? 'kg' : 'pcs',
+                    qty, price, cost,
+                    customSubtotal: sub,
+                    priceType: i.tipeHarga ?? i.priceType ?? 'ecer'
+                };
+            });
+
+            const total = toNum(raw.totalOmset ?? raw.total ?? raw.totalBelanja ?? items.reduce((s, i) => s + (i.customSubtotal ?? i.price * i.qty), 0));
+            const cost = toNum(raw.totalModal ?? raw.cost ?? raw.modal ?? items.reduce((s, i) => s + i.cost * i.qty, 0));
+            const remaining = toNum(raw.nominalKurang ?? raw.remaining ?? 0);
+            const paid = raw.nominalBayar !== undefined ? toNum(raw.nominalBayar) : (raw.paid !== undefined ? toNum(raw.paid) : Math.max(0, total - remaining));
+            const change = raw.nominalKembali !== undefined ? toNum(raw.nominalKembali) : Math.max(0, paid - total);
+            const customer = String(raw.namaPelanggan ?? raw.customer ?? '').trim();
+            const rawMethod = String(raw.metode ?? raw.method ?? raw.pembayaran ?? 'TUNAI').toUpperCase();
+            const method = (rawMethod.includes('NON') || rawMethod.includes('TRANSFER') || rawMethod.includes('QRIS') || rawMethod.includes('BCA') || rawMethod.includes('MANDIRI'))
+                ? (rawMethod.includes('NONTUNAI') ? rawMethod : `NONTUNAI (${rawMethod})`)
+                : 'TUNAI';
+            const cashier = String(raw.kasir ?? raw.cashier ?? 'Admin');
+
+            if (remaining > 0) {
+                const custName = customer || 'Pelanggan';
                 return {
                     kind: 'pending',
                     data: {
-                        id, timestamp: ts, updatedAt: Number(raw.updatedAt ?? ts), dateStr,
-                        timeStr: raw.timeStr || '', cashier, customer, items, total, paid, remaining,
-                        history: Array.isArray(raw.history) ? raw.history : [{ date: dateStr, amount: paid, method, cashier, note: `Nota ${id}` }]
+                        id, timestamp: ts, updatedAt: Number(raw.updatedAt ?? ts), dateStr, timeStr,
+                        cashier, customer: custName, items, total, paid, remaining,
+                        history: Array.isArray(raw.history) ? raw.history : [{ date: `${dateStr} ${timeStr}`.trim(), amount: paid, method, cashier, note: `Nota ${id}` }]
                     }
                 };
             }
             return {
                 kind: 'sales',
                 data: {
-                    id, timestamp: ts, updatedAt: Number(raw.updatedAt ?? ts), dateStr,
-                    timeStr: raw.timeStr || '', cashier, items, total, cost,
-                    profit: Number(raw.profit ?? raw.laba ?? (total - cost)),
-                    paid, change: Math.max(0, paid - total), method
+                    id, timestamp: ts, updatedAt: Number(raw.updatedAt ?? ts), dateStr, timeStr,
+                    cashier, items, total, cost,
+                    profit: total - cost,
+                    paid, change, method
                 }
             };
         }
+
         function attachLegacyExpired(entries) {
             entries.forEach(([key, raw]) => {
-                const pName = String(raw.name ?? raw.nama ?? raw.namaBarang ?? '').trim();
-                const expDate = normalizeDateStr(raw.expiryDate ?? raw.expired ?? raw.tglExpired ?? raw.tanggalExpired ?? '');
-                const bQty = Number(raw.qty ?? raw.jumlah ?? raw.stok ?? 0) || 0;
+                const pName = String(raw.nama ?? raw.name ?? raw.namaBarang ?? '').trim();
+                const expDate = normalizeDateStr(raw.tanggalExp ?? raw.expiryDate ?? raw.expired ?? '', false);
+                const batasRetur = normalizeDateStr(raw.batasRetur ?? '', false);
+                const bQty = toNum(raw.jumlah ?? raw.qty ?? raw.stok);
                 if (!pName || !expDate || bQty <= 0) return;
 
+                const alertDays = batasRetur ? Math.max(1, daysBetween(batasRetur, expDate)) : 90;
                 let prod = products.find(p => p.name.toLowerCase() === pName.toLowerCase());
                 if (!prod) {
                     prod = normalizeProductBatches({ id: "EXP-" + key, unitType: 'pcs', name: pName, cost: 0, price: 0, wholesalePrice: 0, stock: bQty, minStock: 5, batches: [], updatedAt: 1 });
                     products.push(prod);
                 }
                 normalizeProductBatches(prod);
-                const bId = "LEG-" + key;
-                if (!prod.batches.some(b => String(b.id) === bId || (b.expiryDate === expDate && Number(b.qty) === bQty))) {
-                    prod.batches.push({ id: bId, qty: bQty, expiryDate: expDate, alertDays: 90 });
+                const bId = "LEG-" + String(raw.id ?? key);
+                const existing = prod.batches.find(b => String(b.id) === bId || (b.expiryDate === expDate && Number(b.qty) === bQty));
+                if (existing) {
+                    existing.expiryDate = expDate;
+                    existing.batasRetur = batasRetur;
+                    existing.alertDays = alertDays;
+                } else {
+                    prod.batches.push({ id: bId, qty: bQty, expiryDate: expDate, batasRetur, alertDays });
                 }
             });
         }
 
         // --- 4. FIREBASE CLOUD SYNC PER ID ---
         async function fetchTO(url, opt = {}, ms = 7500) {
-            const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), ms);
+            const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
             try { const r = await fetch(url, { ...opt, signal: ctrl.signal }); clearTimeout(t); return r; }
             catch (e) { clearTimeout(t); throw e; }
         }
@@ -737,9 +787,8 @@
             document.querySelectorAll('.main-view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             $(`view-${tab}`).classList.add('active'); el?.classList.add('active');
-            if (tab === 'admin') renderAdmin();
-        }
-
+            if (tab === 'admin') applyDatePreset();
+            }
         // --- 6. TELEGRAM & OTOMATIS AKHIR TAHUN / KADALUARSA ---
         const sendTelegram = text => (!navigator.onLine || !TG_TOKEN || !TG_CHAT_ID) ? Promise.resolve(false) :
             fetchTO(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT_ID, text }) }).then(r => r.ok).catch(() => false);
@@ -787,22 +836,25 @@
             if (ok || !TG_TOKEN) { sentYearReports[key] = new Date().toISOString(); saveLocal(); enqueueSync('settings/yearEndReports', sentYearReports, 'object'); }
         }
 
-        function getDueExpiryBatches() {
+        function getAllExpiryBatches() {
             const today = formatLocalDate(), list = [];
             products.forEach(p => normalizeProductBatches(p).batches.forEach(b => {
                 if ((Number(b.qty) || 0) <= 0 || !b.expiryDate) return;
-                const alertDays = b.alertDays ?? 90, daysLeft = daysBetween(today, b.expiryDate);
-                if (daysLeft <= alertDays) list.push({ prodName: p.name, unitType: p.unitType, batchId: b.id, qty: b.qty, expiryDate: b.expiryDate, alertDays, daysLeft });
+                const alertDays = b.alertDays ?? 90;
+                const batasRetur = b.batasRetur || addDaysToDateStr(b.expiryDate, -alertDays);
+                const daysLeft = daysBetween(today, b.expiryDate);
+                const isDue = today >= batasRetur || daysLeft <= alertDays;
+                list.push({ prodName: p.name, unitType: p.unitType, batchId: b.id, qty: b.qty, expiryDate: b.expiryDate, batasRetur, alertDays, daysLeft, isDue });
             }));
-            return list.sort((a, b) => a.daysLeft - b.daysLeft);
+            return list.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
         }
 
         async function sendExpiryTelegram(manual = false) {
-            const due = getDueExpiryBatches(), today = formatLocalDate();
+            const due = getAllExpiryBatches().filter(d => d.isDue), today = formatLocalDate();
             const targets = manual ? due : due.filter(d => sentExpiryAlerts[`${d.batchId}_${d.expiryDate}`] !== today);
-            if (!targets.length) { if (manual) alert("Tidak ada batch yang masuk batas pengingat kadaluarsa."); return; }
-            const msg = `⏰ *PENGINGAT KADALUARSA MAHAKARYA POS*\n` + targets.map(d =>
-                `• *${d.prodName}* (${fmtQty(d.qty, d.unitType)}) — Exp: *${d.expiryDate}* (${d.daysLeft < 0 ? 'EXPIRED' : `sisa ${d.daysLeft} hari`})`
+            if (!targets.length) { if (manual) alert("Belum ada batch yang melewati batas retur / masuk masa alert."); return; }
+            const msg = `⏰ *PENGINGAT KADALUARSA & RETUR SUPPLIER*\n` + targets.map(d =>
+                `• *${d.prodName}* (${fmtQty(d.qty, d.unitType)}) — Exp: *${d.expiryDate}* | Batas Retur: *${d.batasRetur}* (${d.daysLeft < 0 ? 'EXPIRED' : `sisa ${d.daysLeft} hr`})`
             ).join('\n');
             if (await sendTelegram(msg)) {
                 targets.forEach(d => sentExpiryAlerts[`${d.batchId}_${d.expiryDate}`] = today);
@@ -841,6 +893,7 @@
             if (exact) { exact.unitType === 'kg' ? openWeighModal(exact) : addToCart(exact); return true; }
             return false;
         }
+
         function renderCatalog() {
             const q = $('search-input').value.trim().toLowerCase(), grid = $('catalog-grid');
             if (!q) {
@@ -866,7 +919,6 @@
                 if (p) { p.unitType === 'kg' ? openWeighModal(p) : addToCart(p); $('search-input').value = ''; renderCatalog(); }
             });
         }
-
         // --- 8. KERANJANG & TIMBANG ---
         function openWeighModal(p) {
             activeWeighProd = p;
@@ -980,7 +1032,6 @@
             }
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-checkout');
         }
-
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1065,6 +1116,7 @@
             }
             updatePendingBadge(); closeModal('modal-settle');
         }
+
         // --- 11. PO CEPAT, BATCH KADALUARSA & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1113,16 +1165,19 @@
                 let bSum = 0, bNotes = [];
                 card.querySelectorAll('.batch-row').forEach(br => {
                     const bq = Number(br.querySelector('.b-qty').value) || 0, be = br.querySelector('.b-exp').value || '', ba = Number(br.querySelector('.b-alert').value) || 90;
-                    if (bq > 0) { bSum += bq; returnBatchStock(p, bq, be, ba); bNotes.push(`${fmtQty(bq, p.unitType)} exp ${be || '-'}`); }
+                    if (bq > 0) {
+                        bSum += bq;
+                        const batasRet = be ? addDaysToDateStr(be, -ba) : '';
+                        returnBatchStock(p, bq, be, ba, batasRet);
+                        bNotes.push(`${fmtQty(bq, p.unitType)} exp ${be || '-'}`);
+                    }
                 });
-                if (qty - bSum > 0.0001) returnBatchStock(p, Number((qty - bSum).toFixed(3)), '', 90);
                 const log = { id: `PO-${Date.now().toString().slice(-6)}-${i}`, timestamp: Date.now() + i, updatedAt: Date.now() + i, dateStr: poDate, timeStr, type: 'MASUK', prodId: p.id, prodName: p.name, unitType: p.unitType, qty, note: `${note}${bNotes.length ? ' | ' + bNotes.join(', ') : ''}` };
                 stockLogs.unshift(log); enqueueSync('products', p); enqueueSync('stockLogs', log); count++;
             });
             if (!count) return alert("Isi minimal 1 jumlah masuk > 0.");
             saveLocal(); closeModal('modal-bulk-po'); renderAdmin(); renderCatalog(); alert(`${count} barang masuk tersimpan!`);
         }
-
         function openStockLogModal() {
             $('sl-date').value = formatLocalDate(); $('sl-prod-id').innerHTML = buildProdOptions();
             $('sl-qty').value = $('sl-note').value = ''; $('modal-stocklog').style.display = 'flex';
@@ -1182,9 +1237,16 @@
             $('stat-modal').innerText = fmtRp(rep.modal); $('stat-return-cut').innerText = `-${fmtRp(rep.retCut)}`;
             $('stat-profit').innerText = fmtRp(rep.profit);
 
-            const due = getDueExpiryBatches();
-            $('admin-expiry-list').innerHTML = !due.length ? `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Tidak ada batch mendekati kadaluarsa.</td></tr>` :
-                due.map(d => `<tr><td><b>${esc(d.prodName)}</b></td><td>${d.expiryDate}</td><td><b>${fmtQty(d.qty, d.unitType)}</b></td><td>${d.alertDays} hr</td><td><span class="badge ${d.daysLeft<0?'b-out':'b-exp'}">${d.daysLeft<0?'EXPIRED':`Sisa ${d.daysLeft} hr`}</span></td></tr>`).join('');
+            const expMode = $('expiry-filter-mode')?.value || 'all';
+            const allExp = getAllExpiryBatches();
+            const showExp = expMode === 'due' ? allExp.filter(d => d.isDue) : allExp;
+            $('admin-expiry-list').innerHTML = !showExp.length ? `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Tidak ada batch kadaluarsa pada filter ini.</td></tr>` :
+                showExp.map(d => {
+                    const badge = d.daysLeft < 0 ? `<span class="badge b-out">EXPIRED</span>` :
+                        d.isDue ? `<span class="badge b-exp">ALERT / RETUR (${d.daysLeft} hr)</span>` :
+                        `<span class="badge b-ok">AMAN (${d.daysLeft} hr)</span>`;
+                    return `<tr><td><b>${esc(d.prodName)}</b></td><td><b>${fmtQty(d.qty, d.unitType)}</b></td><td>${d.expiryDate}</td><td>${d.batasRetur}</td><td>${badge}</td></tr>`;
+                }).join('');
 
             const q = $('admin-search-prod').value.trim().toLowerCase();
             const fProds = q ? products.filter(p => scoreMatch(p, q) > 0) : products;
@@ -1218,7 +1280,6 @@
             const ret = { id: `RET-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 99)}`, timestamp: Date.now(), updatedAt: Date.now(), dateStr: formatLocalDate(), timeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), origSaleId: sale.id, origDateStr: ensureRecordDateStr(sale), prodName: item.name, unitType: item.unitType, qty, refundAmount: amount, costDelta: cost, profitDelta: Math.max(0, amount - cost), reason: reason || 'Barang layak jual' };
             returnLogs.unshift(ret); enqueueSync('returnLogs', ret);
         }
-
         function openRefundModal(saleId) {
             const s = sales.find(x => String(x.id) === String(saleId));
             if (!s) return;
@@ -1286,7 +1347,7 @@
             if (id) {
                 const idx = products.findIndex(x => String(x.id) === String(id)), ex = normalizeProductBatches(products[idx]);
                 const diff = Number((stock - ex.stock).toFixed(3));
-                if (diff > 0) returnBatchStock(ex, diff); else if (diff < 0) consumeBatchesFEFO(ex, Math.abs(diff));
+                if (diff < 0) consumeBatchesFEFO(ex, Math.abs(diff));
                 prod = { ...ex, unitType, plu, name, cost, price, wholesalePrice, stock, minStock, updatedAt: Date.now() };
                 products[idx] = prod;
             } else {
