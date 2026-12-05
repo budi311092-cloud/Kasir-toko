@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MAHAKARYA POS</title>
+    <title>MAHAKARYA POS - Fresh Mart & Retail</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,13 +14,15 @@
         button { cursor:pointer; }
 
         /* LOGIN */
-        #login-screen { position:fixed; inset:0; background:var(--dark); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:20px; }
+        #login-screen { position:fixed; inset:0; background:var(--dark); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; padding:20px; text-align:center; }
         .pin-dots { display:flex; gap:14px; margin:18px 0; }
         .dot { width:14px; height:14px; border-radius:50%; border:2px solid #475569; }
         .dot.active { background:var(--primary); border-color:var(--primary); }
         .numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:100%; max-width:260px; }
         .num-btn { background:#1e293b; border:none; color:#fff; padding:16px; font-size:1.35rem; border-radius:12px; font-weight:bold; }
         .num-btn:active { background:var(--primary); }
+        .forgot-pin-btn { margin-top:16px; background:rgba(56,189,248,0.12); border:1px solid #334155; color:#7dd3fc; padding:8px 14px; border-radius:999px; font-size:0.75rem; font-weight:bold; }
+        .forgot-pin-btn:active { background:rgba(56,189,248,0.25); }
 
         /* HEADER */
         header { background:var(--dark); color:#fff; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; gap:6px; flex-wrap:wrap; }
@@ -39,8 +41,11 @@
 
         /* KASIR */
         .pos-left { flex:1.5; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
-        .pending-banner { width:100%; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:7px 10px; border-radius:10px; font-weight:bold; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
-        .count-tag { background:var(--warning); color:#fff; padding:2px 8px; border-radius:999px; font-size:0.68rem; }
+        .quick-banners { display:grid; grid-template-columns:1fr 1fr; gap:6px; flex-shrink:0; }
+        .pending-banner { width:100%; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:7px 9px; border-radius:10px; font-weight:bold; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:left; }
+        .history-banner { width:100%; background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:7px 9px; border-radius:10px; font-weight:bold; font-size:0.72rem; display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:left; }
+        .count-tag { background:var(--warning); color:#fff; padding:2px 7px; border-radius:999px; font-size:0.66rem; white-space:nowrap; }
+        .count-tag.blue { background:var(--primary); }
         .search-bar { position:relative; flex-shrink:0; }
         .search-bar input { width:100%; padding:9px 36px 9px 11px; border:2px solid #e2e8f0; border-radius:10px; font-size:0.9rem; outline:none; background:#fff; }
         .search-bar input:focus { border-color:var(--primary); }
@@ -138,6 +143,7 @@
             .prod-grid { grid-template-columns:repeat(2,1fr); }
             .po-top { grid-template-columns:1fr; }
             .batch-row { grid-template-columns:1fr 1fr; }
+            .quick-banners { grid-template-columns:1fr; }
         }
         @media print {
             body * { visibility:hidden; }
@@ -154,15 +160,17 @@
     <!-- LOGIN -->
     <div id="login-screen">
         <div style="font-size:2.2rem;">🛍️</div>
-        <h2 style="letter-spacing:1px;">MAHAKARYA POS</h2>
+        <h2 id="login-store-title" style="letter-spacing:1px;">MAHAKARYA POS</h2>
+        <p id="login-store-sub" style="color:#94a3b8; font-size:0.8rem;">Fresh Mart & Retail</p>
         <div class="pin-dots" id="pin-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
         <div class="numpad" id="numpad"></div>
+        <button type="button" class="forgot-pin-btn" id="btn-forgot-pin" onclick="sendForgotAdminPin()">🔑 Lupa PIN Admin? Kirim ke Telegram</button>
     </div>
 
     <!-- HEADER -->
     <header>
         <div class="brand-wrap">
-            <span style="font-weight:800; font-size:0.9rem;">MAHAKARYA</span>
+            <span id="header-store-name" style="font-weight:800; font-size:0.9rem;">MAHAKARYA</span>
             <span class="role-pill" id="active-user-pill">-</span>
             <div class="sync-badge" onclick="forceSync()"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">OFFLINE</span></div>
         </div>
@@ -175,10 +183,16 @@
     <!-- KASIR VIEW -->
     <div id="view-kasir" class="main-view active">
         <div class="pos-left">
-            <button class="pending-banner" onclick="openPendingModal()">
-                <span>⚠️ DAFTAR BELUM BAYAR / KURANG BAYAR</span>
-                <span class="count-tag"><span id="pending-count">0</span> PELANGGAN ›</span>
-            </button>
+            <div class="quick-banners">
+                <button class="pending-banner" onclick="openPendingModal()">
+                    <span>⚠️ BELUM / KURANG BAYAR</span>
+                    <span class="count-tag"><span id="pending-count">0</span> ›</span>
+                </button>
+                <button class="history-banner" onclick="openRecentReceiptsModal()">
+                    <span>🧾 3 TRANSAKSI TERAKHIR</span>
+                    <span class="count-tag blue"><span id="recent-sales-count">0</span> NOTA ›</span>
+                </button>
+            </div>
             <div class="search-bar">
                 <input type="text" id="search-input" placeholder="Scan barcode atau ketik urutan nama/ukuran..." onkeyup="handleSearchKey(event)">
                 <button type="button" id="clear-search-btn" class="clear-x" onclick="clearSearch()" title="Hapus pencarian">✕</button>
@@ -306,8 +320,9 @@
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:4px;">Riwayat Barang Masuk (PO) & Susut</h3>
                 <div style="overflow-x:auto;"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Barang</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="admin-stocklog-list"></tbody></table></div>
-    </div>
-    <!-- TOTAL ASET STOK DARI HPP -->
+            </div>
+
+            <!-- TOTAL ASET STOK DARI HPP -->
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
                     <div>
@@ -338,21 +353,44 @@
                 </div>
                 <button id="btn-toggle-asset" class="toggle-more-btn" style="display:none;" onclick="showAllAsset=!showAllAsset; renderAdmin();"></button>
             </div>
-
-            <!-- PENGATURAN AKUN -->
+            <!-- PENGATURAN TOKO & AKUN -->
             <div class="card">
-                <h3 style="font-size:0.95rem; margin-bottom:8px;">🔐 Pengaturan Akun, Nama & PIN</h3>
+                <h3 style="font-size:0.95rem; margin-bottom:8px;">🏪 Pengaturan Nama Toko, Akun & PIN</h3>
+                <div class="po-card" style="background:#eff6ff; border-color:#bfdbfe; margin-bottom:8px;">
+                    <div class="grid-2">
+                        <div class="fg" style="margin:0;">
+                            <label>Nama Toko (Tampil di Nota Cetak & PDF)</label>
+                            <input id="cfg-store-name" placeholder="Contoh: TOKO MAHAKARYA">
+                        </div>
+                        <div class="fg" style="margin:0;">
+                            <label>Subjudul / Alamat Toko (Opsional)</label>
+                            <input id="cfg-store-sub" placeholder="Contoh: Pasar Jungjang, Arjawinangun">
+                        </div>
+                    </div>
+                </div>
                 <div class="grid-3">
                     <div class="po-card" style="margin:0;"><div class="fg"><label>Nama Owner / Admin</label><input id="cfg-admin-name"></div><div class="fg" style="margin:0;"><label>PIN Admin (6 Digit)</label><input maxlength="6" id="cfg-admin-pin"></div></div>
                     <div class="po-card" style="margin:0;"><div class="fg"><label>Nama Kasir 1</label><input id="cfg-k1-name"></div><div class="fg" style="margin:0;"><label>PIN Kasir 1 (6 Digit)</label><input maxlength="6" id="cfg-k1-pin"></div></div>
                     <div class="po-card" style="margin:0;"><div class="fg"><label>Nama Kasir 2</label><input id="cfg-k2-name"></div><div class="fg" style="margin:0;"><label>PIN Kasir 2 (6 Digit)</label><input maxlength="6" id="cfg-k2-pin"></div></div>
                 </div>
-                <div style="margin-top:8px; text-align:right;"><button class="btn-sm" style="background:var(--primary); padding:8px 13px;" onclick="saveAccountSettings()">Simpan Nama & PIN ke Cloud</button></div>
+                <div style="margin-top:8px; text-align:right;"><button class="btn-sm" style="background:var(--primary); padding:8px 13px;" onclick="saveAccountSettings()">Simpan Pengaturan Toko & PIN ke Cloud</button></div>
             </div>
         </div>
     </div>
 
     <!-- MODALS -->
+    <!-- MODAL 3 TRANSAKSI TERAKHIR KASIR (CETAK NOTA SAJA TANPA RETUR) -->
+    <div class="modal" id="modal-recent-receipts"><div class="modal-content wide">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+                <h3>🧾 3 Histori Transaksi Terakhir</h3>
+                <small style="color:#64748b; font-size:0.72rem;">Khusus cetak ulang nota belanja pelanggan.</small>
+            </div>
+            <button onclick="closeModal('modal-recent-receipts')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button>
+        </div>
+        <div id="recent-receipts-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div></div>
+
     <!-- SPLIT BILL MODAL -->
     <div class="modal" id="modal-split"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -472,6 +510,7 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
+
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
         <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
@@ -483,7 +522,6 @@
         <button onclick="addPORow()" style="width:100%; padding:8px; background:#eff6ff; color:var(--primary); border:1px dashed var(--primary); border-radius:8px; font-weight:bold; margin-bottom:9px;">+ Tambah Baris Barang</button>
         <div class="grid-2"><button onclick="closeModal('modal-bulk-po')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveBulkPO()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN STOK MASUK</button></div>
     </div></div>
-
     <div class="modal" id="modal-stocklog"><div class="modal-content">
         <h3 style="margin-bottom:9px;">Catat Barang Susut / Rusak</h3>
         <div class="fg"><label>Tanggal Susut</label><input type="date" id="sl-date"></div>
@@ -582,7 +620,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "8605420305:AAFvVkxrqCRp-xsWakwD49uTSuOSLtvggTk";
         const TG_CHAT_ID = "8563167649";
-        const SCHEMA_VER = "v9.9.7", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
+        const SCHEMA_VER = "v9.9.9", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -598,6 +636,7 @@
         const debounce = (fn, ms = 90) => { clearTimeout(timers[fn.name]); timers[fn.name] = setTimeout(fn, ms); };
         const toNum = v => typeof v === 'number' ? (isNaN(v) ? 0 : v) : (Number(String(v || '').replace(/[^0-9.-]/g, '')) || 0);
 
+        const DEFAULT_STORE = { name: "MAHAKARYA", sub: "Fresh Mart & Retail" };
         const DEFAULT_ACCOUNTS = {
             admin: { name: "Owner / Admin", pin: "889900", role: "ADMIN" },
             k1: { name: "Kasir 1", pin: "123456", role: "KASIR" },
@@ -605,6 +644,7 @@
         };
 
         const loadLS = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+        let storeProfile = loadLS('mk_store_profile', { ...DEFAULT_STORE });
         let accounts = loadLS('mk_accounts', JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)));
         let products = loadLS('mk_prods', []);
         let sales = loadLS('mk_sales', []);
@@ -621,12 +661,23 @@
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
         let showAllExp = false, showAllInv = false, showAllSales = false, showAllAsset = false, pdfPreviewMode = 'full';
 
+        function applyStoreBranding() {
+            const sName = (storeProfile?.name || DEFAULT_STORE.name).trim() || DEFAULT_STORE.name;
+            const sSub = (storeProfile?.sub ?? DEFAULT_STORE.sub).trim();
+            document.title = `${sName} POS${sSub ? ' - ' + sSub : ''}`;
+            $('login-store-title').innerText = sName.toUpperCase();
+            $('login-store-sub').innerText = sSub || 'Point of Sale';
+            $('header-store-name').innerText = sName.toUpperCase();
+        }
+        applyStoreBranding();
+
         $('barcode-mode').value = localStorage.getItem('mk_barcode_mode') || 'weight';
         $('numpad').innerHTML = ['1','2','3','4','5','6','7','8','9','HAPUS','0','MASUK'].map(k =>
             k === 'HAPUS' ? `<button class="num-btn" style="background:#334155;font-size:0.86rem;" onclick="clearPin()">HAPUS</button>` :
             k === 'MASUK' ? `<button class="num-btn" style="background:var(--primary);font-size:0.86rem;" onclick="checkPin()">MASUK</button>` :
             `<button class="num-btn" onclick="pressPin('${k}')">${k}</button>`
         ).join('');
+
         // --- 2. TANGGAL LOKAL (WIB) & BATCH HPP / KADALUARSA ---
         const formatLocalDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const addDaysToDateStr = (dateStr, days) => { const [y, m, d] = dateStr.split('-').map(Number); return formatLocalDate(new Date(y, m - 1, d + days, 12)); };
@@ -803,7 +854,7 @@
                 if (ex) { ex.expiryDate = expDate; ex.batasRetur = batasRetur; ex.alertDays = alertDays; }
                 else prod.batches.push({ id: bId, qty: bQty, cost: Number(prod.cost) || 0, expiryDate: expDate, batasRetur, alertDays });
             });
-        }
+                }
         // --- 4. FIREBASE CLOUD SYNC ---
         async function fetchTO(url, opt = {}, ms = 7500) {
             const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
@@ -822,6 +873,7 @@
 
         function saveLocal() {
             products = products.map(normalizeProductBatches);
+            localStorage.setItem('mk_store_profile', JSON.stringify(storeProfile));
             localStorage.setItem('mk_accounts', JSON.stringify(accounts));
             localStorage.setItem('mk_prods', JSON.stringify(products));
             localStorage.setItem('mk_sales', JSON.stringify(sales));
@@ -832,6 +884,7 @@
             localStorage.setItem('mk_sent_expiry_alerts', JSON.stringify(sentExpiryAlerts));
             localStorage.setItem('mk_sync_queue', JSON.stringify(syncQueue));
             updateSyncUI();
+            updateRecentSalesBadge();
         }
 
         function enqueueSync(col, itemOrData, mode = 'upsert') {
@@ -875,8 +928,8 @@
             if (syncQueue.length) await processSyncQueue();
             updateSyncUI('syncing');
             try {
-                const endpoints = ['products', 'sales', 'pending', 'stockLogs', 'returnLogs', 'settings/accounts', 'pos_produk', 'pos_laporan', 'pos_expired'];
-                const [rP, rS, rPend, rLogs, rRet, rAcc, rLegP, rLegL, rLegE] = await Promise.all(endpoints.map(ep => fetchTO(`${FB_URL}/${ep}.json`).then(r => r.json()).catch(() => null)));
+                const endpoints = ['products', 'sales', 'pending', 'stockLogs', 'returnLogs', 'settings/accounts', 'settings/store', 'pos_produk', 'pos_laporan', 'pos_expired'];
+                const [rP, rS, rPend, rLogs, rRet, rAcc, rStore, rLegP, rLegL, rLegE] = await Promise.all(endpoints.map(ep => fetchTO(`${FB_URL}/${ep}.json`).then(r => r.json()).catch(() => null)));
 
                 const legProds = parseNodeEntries(rLegP).map(([k, v]) => mapLegacyProduct(v, k)).filter(Boolean);
                 const newProds = parseNodeEntries(rP).map(([, v]) => normalizeProductBatches(v));
@@ -896,12 +949,17 @@
                 returnLogs = mergeById(returnLogs, parseNodeEntries(rRet).map(([, v]) => v), true);
                 attachLegacyExpired(parseNodeEntries(rLegE), cloudProdIds);
 
-                if (rAcc && typeof rAcc === 'object') {
-                    accounts = { admin: { ...DEFAULT_ACCOUNTS.admin, ...rAcc.admin }, k1: { ...DEFAULT_ACCOUNTS.k1, ...rAcc.k1 }, k2: { ...DEFAULT_ACCOUNTS.k2, ...rAcc.k2 } };
-                    fillAccountSettingsForm();
+                if (rStore && typeof rStore === 'object') {
+                    storeProfile = { name: rStore.name || DEFAULT_STORE.name, sub: rStore.sub ?? DEFAULT_STORE.sub };
+                    applyStoreBranding();
                 }
 
-                cleanOldData(); saveLocal(); renderCatalog(); updatePendingBadge();
+                if (rAcc && typeof rAcc === 'object') {
+                    accounts = { admin: { ...DEFAULT_ACCOUNTS.admin, ...rAcc.admin }, k1: { ...DEFAULT_ACCOUNTS.k1, ...rAcc.k1 }, k2: { ...DEFAULT_ACCOUNTS.k2, ...rAcc.k2 } };
+                }
+                fillAccountSettingsForm();
+
+                cleanOldData(); saveLocal(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge();
                 if (activeSession?.role === 'ADMIN') renderAdmin();
                 runYearEndTriggerIfNeeded(); sendExpiryTelegram(false);
             } catch (e) { console.log(e); }
@@ -921,25 +979,56 @@
             returnLogs = returnLogs.filter(r => daysBetween(ensureRecordDateStr(r), today) <= REPORT_MAX_DAYS);
         }
 
-        // --- 5. LOGIN PIN & PENGATURAN AKUN ---
+        // --- 5. LOGIN PIN, LUPA PIN & PENGATURAN TOKO ---
         function pressPin(n) { if (currentPin.length < 6) { currentPin += n; updateDots(); } }
         function clearPin() { currentPin = ""; updateDots(); }
         function updateDots() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i < currentPin.length)); }
         function checkPin() {
             const hit = Object.entries(accounts).find(([, a]) => String(a.pin) === currentPin);
-            if (!hit) { sendTelegram(`⚠️ Percobaan PIN salah (${currentPin})`); alert("PIN SALAH!"); return clearPin(); }
+            if (!hit) { sendTelegram(`⚠️ Percobaan PIN salah di ${storeProfile.name} (${currentPin})`); alert("PIN SALAH!"); return clearPin(); }
             activeSession = { key: hit[0], name: hit[1].name, role: hit[1].role };
             clearPin(); $('login-screen').style.display = 'none';
             $('btn-tab-admin').style.display = activeSession.role === 'ADMIN' ? 'inline-block' : 'none';
             $('active-user-pill').innerText = `${activeSession.name} (${activeSession.role})`;
-            fillAccountSettingsForm(); cleanOldData(); saveLocal(); renderCatalog(); updatePendingBadge(); pullFromCloud();
+            fillAccountSettingsForm(); cleanOldData(); saveLocal(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); pullFromCloud();
         }
         function logout() { activeSession = null; clearPin(); $('login-screen').style.display = 'flex'; switchTab('kasir', $('btn-tab-kasir')); }
+
+        async function sendForgotAdminPin() {
+            const btn = $('btn-forgot-pin');
+            if (!navigator.onLine) {
+                return alert("Perangkat sedang OFFLINE. Hubungkan internet terlebih dahulu agar sistem dapat mengirim PIN Admin ke Telegram.");
+            }
+            const origText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "⏳ Mengirim PIN ke Telegram...";
+            try {
+                const rAcc = await fetchTO(`${FB_URL}/settings/accounts.json`, {}, 5000).then(r => r.json()).catch(() => null);
+                if (rAcc && typeof rAcc === 'object') {
+                    accounts = { admin: { ...DEFAULT_ACCOUNTS.admin, ...rAcc.admin }, k1: { ...DEFAULT_ACCOUNTS.k1, ...rAcc.k1 }, k2: { ...DEFAULT_ACCOUNTS.k2, ...rAcc.k2 } };
+                    saveLocal();
+                }
+                const adm = accounts.admin || DEFAULT_ACCOUNTS.admin;
+                const msg = `🔐 PEMULIHAN PIN ADMIN\nToko: ${storeProfile.name}\nNama Admin: ${adm.name}\nPIN Admin Anda: ${adm.pin}\nWaktu Permintaan: ${new Date().toLocaleString('id-ID')}`;
+                const ok = await sendTelegram(msg);
+                alert(ok ? `PIN Admin (${adm.name}) berhasil dikirim ke Telegram Owner!` : "Gagal mengirim ke Telegram. Periksa koneksi internet Anda.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origText;
+            }
+        }
+
         function fillAccountSettingsForm() {
+            if ($('cfg-store-name')) $('cfg-store-name').value = storeProfile.name || DEFAULT_STORE.name;
+            if ($('cfg-store-sub')) $('cfg-store-sub').value = storeProfile.sub ?? '';
             ['admin', 'k1', 'k2'].forEach(k => { $(`cfg-${k}-name`).value = accounts[k].name; $(`cfg-${k}-pin`).value = accounts[k].pin; });
         }
         function saveAccountSettings() {
             if (activeSession?.role !== 'ADMIN') return;
+            const sName = $('cfg-store-name').value.trim();
+            const sSub = $('cfg-store-sub').value.trim();
+            if (!sName) return alert("Nama Toko wajib diisi!");
+
             const next = {};
             for (const [k, role] of [['admin','ADMIN'],['k1','KASIR'],['k2','KASIR']]) {
                 const name = $(`cfg-${k}-name`).value.trim(), pin = $(`cfg-${k}-pin`).value.trim();
@@ -947,11 +1036,16 @@
                 next[k] = { name, pin, role };
             }
             if (new Set([next.admin.pin, next.k1.pin, next.k2.pin]).size < 3) return alert("PIN antar akun harus berbeda.");
+
+            storeProfile = { name: sName, sub: sSub };
+            applyStoreBranding();
             accounts = next;
             if (accounts[activeSession.key]) activeSession.name = accounts[activeSession.key].name;
             $('active-user-pill').innerText = `${activeSession.name} (${activeSession.role})`;
-            saveLocal(); enqueueSync('settings/accounts', accounts, 'object');
-            alert("Nama dan PIN berhasil disimpan ke Cloud!");
+            saveLocal();
+            enqueueSync('settings/store', storeProfile, 'object');
+            enqueueSync('settings/accounts', accounts, 'object');
+            alert(`Pengaturan "${storeProfile.name}", Nama & PIN berhasil disimpan ke Cloud!`);
         }
         function switchTab(tab, el) {
             if (tab === 'admin' && activeSession?.role !== 'ADMIN') return;
@@ -976,16 +1070,18 @@
             const f2 = isAutoYear ? `${yr}-12-31` : (toStr || formatLocalDate());
             const lbl = isAutoYear ? `Rekap Tahunan ${yr} (1 Jan – 31 Des)` : label;
             const rep = computePeriodData(f1, f2);
+            const sName = (storeProfile.name || DEFAULT_STORE.name).toUpperCase();
+            const slug = sName.replace(/[^A-Z0-9]+/g, '-');
             const blob = new Blob([buildPrintableReportHTML(f1, f2, lbl, false)], { type: 'text/html' });
-            const fname = `Laporan-Mahakarya-${f1}-sd-${f2}.html`;
+            const fname = `Laporan-${slug}-${f1}-sd-${f2}.html`;
 
             if (!TG_TOKEN || !TG_CHAT_ID) {
                 if (!isAutoYear) { alert("Token/Chat ID Telegram belum diisi. Laporan diunduh ke perangkat."); downloadBlob(blob, fname); }
                 return false;
             }
-            const summary = `📊 *LAPORAN MAHAKARYA POS*\nPeriode: *${lbl}*\n• Omset Tunai: ${fmtRp(rep.cash)}\n• Omset Non-Tunai: ${fmtRp(rep.noncash)}\n• Total Omset: ${fmtRp(rep.cash + rep.noncash)}\n• Modal (HPP): ${fmtRp(rep.modal)}\n• Potongan Retur: -${fmtRp(rep.retCut)}\n• Laba Bersih: ${fmtRp(rep.profit)}\n• Sisa Belum Bayar: ${fmtRp(rep.piutang)}`;
-            const ok = (await sendTelegramDoc(blob, fname, `📄 ${lbl}`)) || (await sendTelegram(summary));
-            if (!isAutoYear) alert(ok ? "Laporan terkirim ke Telegram Owner!" : "Gagal kirim ke Telegram.");
+            const summary = `📊 LAPORAN ${sName}\nPeriode: ${lbl}\n• Omset Tunai: ${fmtRp(rep.cash)}\n• Omset Non-Tunai: ${fmtRp(rep.noncash)}\n• Total Omset: ${fmtRp(rep.cash + rep.noncash)}\n• Modal (HPP): ${fmtRp(rep.modal)}\n• Potongan Retur: -${fmtRp(rep.retCut)}\n• Laba Bersih: ${fmtRp(rep.profit)}\n• Sisa Belum Bayar: ${fmtRp(rep.piutang)}`;
+            const ok = (await sendTelegramDoc(blob, fname, `📄 ${sName} — ${lbl}`)) || (await sendTelegram(summary));
+            if (!isAutoYear) alert(ok ? "Laporan terkirim ke Telegram Owner!" : "Gagal kirim ke Telegram. Pastikan koneksi internet stabil.");
             return ok;
         }
 
@@ -999,7 +1095,8 @@
             const prevY = new Date().getFullYear() - 1, key = String(prevY);
             if (sentYearReports[key]) return;
             if (![sales, stockLogs, returnLogs].some(arr => arr.some(x => ensureRecordDateStr(x).startsWith(`${prevY}-`)))) return;
-            downloadBlob(new Blob([buildPrintableReportHTML(`${prevY}-01-01`, `${prevY}-12-31`, `Rekap Tahunan ${prevY}`, false)], { type: 'text/html' }), `Laporan-Akhir-Tahun-${prevY}.html`);
+            const slug = (storeProfile.name || DEFAULT_STORE.name).toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+            downloadBlob(new Blob([buildPrintableReportHTML(`${prevY}-01-01`, `${prevY}-12-31`, `Rekap Tahunan ${prevY}`, false)], { type: 'text/html' }), `Laporan-Akhir-Tahun-${slug}-${prevY}.html`);
             const ok = await sendReportToTelegram(true, prevY);
             if (ok || !TG_TOKEN) { sentYearReports[key] = new Date().toISOString(); saveLocal(); enqueueSync('settings/yearEndReports', sentYearReports, 'object'); }
         }
@@ -1020,8 +1117,8 @@
             const due = getAllExpiryBatches().filter(d => d.isDue), today = formatLocalDate();
             const targets = manual ? due : due.filter(d => sentExpiryAlerts[`${d.batchId}_${d.expiryDate}`] !== today);
             if (!targets.length) { if (manual) alert("Belum ada batch yang melewati batas retur / masuk masa alert."); return; }
-            const msg = `⏰ *PENGINGAT KADALUARSA & RETUR SUPPLIER*\n` + targets.map(d =>
-                `• *${d.prodName}* (${fmtQty(d.qty, d.unitType)}) — Exp: *${d.expiryDate}* | Retur: *${d.batasRetur}* (${d.daysLeft < 0 ? 'EXPIRED' : `sisa ${d.daysLeft} hr`})`
+            const msg = `⏰ PENGINGAT KADALUARSA & RETUR (${(storeProfile.name || DEFAULT_STORE.name).toUpperCase()})\n` + targets.map(d =>
+                `• ${d.prodName} (${fmtQty(d.qty, d.unitType)}) — Exp: ${d.expiryDate} | Retur: ${d.batasRetur} (${d.daysLeft < 0 ? 'EXPIRED' : `sisa ${d.daysLeft} hr`})`
             ).join('\n');
             if (await sendTelegram(msg)) {
                 targets.forEach(d => sentExpiryAlerts[`${d.batchId}_${d.expiryDate}`] = today);
@@ -1095,6 +1192,64 @@
                 if (p) { p.unitType === 'kg' ? openWeighModal(p) : addToCart(p); clearSearch(); }
             });
         }
+        // --- 7B. 3 HISTORI TRANSAKSI TERAKHIR (KHUSUS CETAK NOTA SAJA TANPA RETUR) ---
+        function getLastThreeReceipts() {
+            return sales
+                .filter(s => !s.refunded && (s.items || []).length > 0)
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                .slice(0, 3);
+        }
+
+        function updateRecentSalesBadge() {
+            const el = $('recent-sales-count');
+            if (el) el.innerText = getLastThreeReceipts().length;
+        }
+
+        function openRecentReceiptsModal() {
+            const list = getLastThreeReceipts();
+            $('recent-receipts-list').innerHTML = !list.length
+                ? `<p style="text-align:center;color:#64748b;padding:20px;">Belum ada histori transaksi selesai.</p>`
+                : list.map(s => `<div class="nota-card" style="margin-top:0;background:#fff;">
+                    <div class="nota-head">
+                        <div>
+                            <b style="color:var(--dark);font-size:0.86rem;">🧾 ${esc(s.id)}</b>
+                            <span class="badge b-weigh" style="margin-left:4px;">${esc(s.method)}</span>
+                            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">${ensureRecordDateStr(s)} ${s.timeStr || ''} • Kasir: ${esc(s.cashier || '-')}${s.customer ? ` • Pelanggan: <b>${esc(s.customer)}</b>` : ''}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:800;color:var(--primary);font-size:0.9rem;margin-bottom:4px;">Total: ${fmtRp(s.total)}</div>
+                            <button class="btn-sm" style="background:var(--primary);padding:6px 11px;" data-reprint-id="${esc(s.id)}">🖨️ Cetak Nota</button>
+                        </div>
+                    </div>
+                    <div style="margin-top:5px;">
+                        ${(s.items || []).map(it => `<div class="nota-item-row">
+                            <span><b>${esc(it.name)}</b> <small style="color:#64748b;">(${fmtQty(it.qty, it.unitType)} × ${fmtRp(it.price)})</small></span>
+                            <b>${fmtRp(getItemSub(it))}</b>
+                        </div>`).join('')}
+                    </div>
+                </div>`).join('');
+            $('modal-recent-receipts').style.display = 'flex';
+        }
+
+        $('recent-receipts-list').addEventListener('click', e => {
+            const btn = e.target.closest('[data-reprint-id]');
+            if (!btn) return;
+            const s = sales.find(x => String(x.id) === String(btn.dataset.reprintId));
+            if (!s) return;
+            printReceipt({
+                id: s.id,
+                date: s.timestamp ? new Date(s.timestamp).toLocaleString('id-ID') : `${ensureRecordDateStr(s)} ${s.timeStr || ''}`.trim(),
+                cashier: s.cashier || '-',
+                customer: s.customer || '',
+                items: s.items || [],
+                total: s.total,
+                paid: s.paid ?? s.total,
+                change: s.change ?? 0,
+                method: String(s.method || 'TUNAI').replace(/\s*\[LUNAS\]/g, ''),
+                isSettled: String(s.method || '').includes('[LUNAS]')
+            });
+        });
+
         // --- 8. KERANJANG & TIMBANG ---
         function openWeighModal(p) {
             activeWeighProd = p;
@@ -1225,6 +1380,7 @@
                 }
             });
         }
+
         function commitSingleBill(itemsList, paid, method, cust, now, suffix = "") {
             const total = itemsList.reduce((s, i) => s + getItemSub(i), 0);
             const diff = paid - total;
@@ -1266,10 +1422,9 @@
             if (res.isPending) alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
             else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan tanpa cetak nota.`);
 
-            cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-checkout');
+            cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-checkout');
         }
-
-        // --- 9B. SPLIT BILL (PISAH NOTA — TERSEDIA UNTUK SEMUA KASIR & ADMIN) ---
+        // --- 9B. SPLIT BILL (PISAH NOTA) ---
         function openSplitBillModal() {
             cart = cart.filter(c => c.qty > 0);
             renderCart();
@@ -1326,14 +1481,8 @@
             const bill1 = [], bill2 = [];
             cart.forEach((it, idx) => {
                 const chk = $(`sb-chk-${idx}`)?.checked;
-                if (!chk) {
-                    bill1.push({ ...it });
-                    return;
-                }
-                if (it.unitType === 'kg' || it.qty <= 1) {
-                    bill2.push({ ...it });
-                    return;
-                }
+                if (!chk) { bill1.push({ ...it }); return; }
+                if (it.unitType === 'kg' || it.qty <= 1) { bill2.push({ ...it }); return; }
                 const qInp = $(`sb-qty-${idx}`);
                 const splitQty = Math.min(it.qty, Math.max(1, parseInt(qInp?.value, 10) || it.qty));
                 const remQty = it.qty - splitQty;
@@ -1387,13 +1536,12 @@
             const res2 = commitSingleBill(bill2, paid2, m2, cust2, now, "2");
             saveLocal();
 
-            if ($('chk-print-split').checked) {
-                printReceiptsBatch([res1.receipt, res2.receipt]);
-            }
+            if ($('chk-print-split').checked) printReceiptsBatch([res1.receipt, res2.receipt]);
 
             alert(`Split Bill berhasil disimpan!\n• Nota 1: ${res1.receipt.id} (${fmtRp(sbTotals[1])})\n• Nota 2: ${res2.receipt.id} (${fmtRp(sbTotals[2])})`);
-            cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-split');
+            cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-split');
         }
+
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1481,9 +1629,8 @@
                 if (doPrint) printReceipt({ id: "CCL-" + Date.now().toString().slice(-5), date: now.toLocaleString('id-ID'), cashier, items: combinedItems, total: activeSettleCustomer.totalBill, paid: activeSettleCustomer.totalPaid + pay, change: 0, remaining: newRem, method, customer: activeSettleCustomer.customerName, isPending: true });
                 alert(`Cicilan tersimpan. Sisa: ${fmtRp(newRem)}`);
             }
-            updatePendingBadge(); closeModal('modal-settle');
+            updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-settle');
         }
-
         // --- 11. PO CEPAT & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1556,6 +1703,7 @@
             if (!count) return alert("Isi minimal 1 jumlah masuk > 0.");
             saveLocal(); closeModal('modal-bulk-po'); renderAdmin(); renderCatalog(); alert(`${count} barang masuk tersimpan!`);
         }
+
         function openStockLogModal() {
             $('sl-date').value = formatLocalDate(); $('sl-prod-id').innerHTML = buildProdOptions();
             $('sl-qty').value = $('sl-note').value = ''; $('modal-stocklog').style.display = 'flex';
@@ -1671,8 +1819,7 @@
                         }).join('') || `<small style="color:#94a3b8;">(Rincian item tidak tersedia pada nota lama)</small>`}
                     </div>
                 </div>`).join('');
-
-            const btnSales = $('btn-toggle-sales');
+        const btnSales = $('btn-toggle-sales');
             if (matchedSales.length > salesCap) {
                 btnSales.style.display = 'block';
                 btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
@@ -1724,7 +1871,7 @@
                 `<tr><td><small>${ensureRecordDateStr(l)}</small></td><td><span class="badge ${l.type==='MASUK'?'b-weigh':'b-out'}">${l.type}</span></td><td><b>${esc(l.prodName)}</b></td><td>${l.type==='MASUK'?'+':'-'}${fmtQty(l.qty, l.unitType)}</td><td>${esc(l.note)}</td></tr>`
             ).join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada mutasi stok.</td></tr>`;
 
-            // TOTAL ASET STOK DARI HPP (DI ATAS PENGATURAN AKUN)
+            // TOTAL ASET STOK DARI HPP
             let totalAssetHpp = 0, totalAssetRetail = 0;
             const assetItems = products.map(p => {
                 const { assetHpp, retailVal, avgHpp } = computeProductHppAsset(p);
@@ -1738,7 +1885,8 @@
             $('asset-total-hpp').innerText = fmtRp(totalAssetHpp);
             $('asset-total-retail').innerText = fmtRp(totalAssetRetail);
             $('asset-total-margin').innerText = fmtRp(Math.max(0, totalAssetRetail - totalAssetHpp));
-        const visibleAssets = showAllAsset ? assetItems : assetItems.slice(0, COMPACT_LIMIT);
+
+            const visibleAssets = showAllAsset ? assetItems : assetItems.slice(0, COMPACT_LIMIT);
             $('admin-asset-list').innerHTML = !visibleAssets.length
                 ? `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">Belum ada stok aktif yang memiliki nilai aset HPP.</td></tr>`
                 : visibleAssets.map(({ p, assetHpp, avgHpp }) => {
@@ -1789,7 +1937,6 @@
             const dl = e.target.closest('[data-del]');
             if (dl) return deleteProd(dl.dataset.del);
         });
-
         function processRefund(saleId, itemIdx) {
             if (activeSession?.role !== 'ADMIN') return alert("Akses ditolak! Hanya Owner / Admin yang dapat melakukan refund.");
             const s = sales.find(x => String(x.id) === String(saleId));
@@ -1883,8 +2030,12 @@
             if (confirm("Hapus barang ini?")) { products = products.filter(x => String(x.id) !== String(id)); saveLocal(); enqueueSync('products', id, 'delete'); renderAdmin(); renderCatalog(); }
         }
 
-        // --- 14. CETAK STRUK & PDF PRESENTASI ---
-        const buildSingleReceiptHTML = d => `<div style="text-align:center;font-weight:bold;font-size:12px;">MAHAKARYA FRESH MART</div>
+        // --- 14. CETAK STRUK & PDF PRESENTASI (DINAMIS MENGIKUTI NAMA TOKO) ---
+        const buildSingleReceiptHTML = d => {
+            const sName = (storeProfile.name || DEFAULT_STORE.name).toUpperCase();
+            const sSub = (storeProfile.sub || '').trim();
+            return `<div style="text-align:center;font-weight:bold;font-size:12px;">${esc(sName)}</div>
+            ${sSub ? `<div style="text-align:center;font-size:8.5px;margin-bottom:2px;">${esc(sSub)}</div>` : ''}
             <div style="text-align:center;font-size:9px;margin-bottom:5px;">Nota: ${esc(d.id)}<br>${esc(d.date)}<br>Kasir: ${esc(d.cashier)}${d.customer && !d.isPending && !d.isSettled ? `<br>Pelanggan: ${esc(d.customer)}` : ''}</div>
             <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;margin-bottom:4px;">${(d.items || []).map(i => `<div>${esc(i.name)}</div><div style="display:flex;justify-content:space-between;"><span>${fmtQty(i.qty, i.unitType)} x ${Number(i.price).toLocaleString()}</span><span>${getItemSub(i).toLocaleString()}</span></div>`).join('')}</div>
             <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>${fmtRp(d.total)}</span></div>
@@ -1894,6 +2045,7 @@
             ${d.isPending ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">KURANG BAYAR (${esc(d.customer)}): ${fmtRp(d.remaining)}</div>` : ''}
             ${d.isSettled ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">LUNAS (${esc(d.customer)})</div>` : ''}
             <div style="text-align:center;margin-top:8px;font-size:9px;">Terima Kasih</div>`;
+        };
 
         function printReceiptsBatch(list) {
             document.body.className = 'print-receipt';
@@ -1912,9 +2064,11 @@
         function buildPrintableReportHTML(fromStr, toStr, label, stockOnly = false) {
             const endStockMap = getEndingStockMap(toStr);
             const endDateLabel = toStr || formatLocalDate();
+            const sName = (storeProfile.name || DEFAULT_STORE.name).toUpperCase();
+            const sSub = (storeProfile.sub || '').trim();
             const stockRows = products.map((p, idx) => `<tr><td>${idx + 1}</td><td>${esc(p.plu || '-')}</td><td>${esc(p.name)}</td><td class="tr-r">${fmtRp(p.price)}</td><td class="tr-r"><b>${fmtQty(endStockMap.get(String(p.id)) ?? p.stock, p.unitType)}</b></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;">Belum ada data barang.</td></tr>`;
             const header = `<div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;">
-                <div><h1 style="font-size:15px;">${stockOnly ? 'STOK AKHIR PERIODE' : 'LAPORAN PRESENTASI & INVENTORI'}</h1><b style="color:var(--primary);">MAHAKARYA FRESH MART & RETAIL</b></div>
+                <div><h1 style="font-size:15px;">${stockOnly ? 'STOK AKHIR PERIODE' : 'LAPORAN PRESENTASI & INVENTORI'}</h1><b style="color:var(--primary);">${esc(sName)}${sSub ? ' — ' + esc(sSub) : ''}</b></div>
                 <div style="text-align:right;font-size:10px;"><b>${esc(label)}</b> (${fromStr || 'Awal'} s.d. ${endDateLabel})<br>Cetak: ${new Date().toLocaleString('id-ID')}</div>
             </div>`;
 
