@@ -260,7 +260,7 @@
                 <div class="stat-box"><small style="color:#64748b; font-size:0.68rem;">OMSET TUNAI</small><h3 id="stat-cash" style="color:var(--success); font-size:0.98rem;">Rp 0</h3></div>
                 <div class="stat-box" style="border-left-color:#3b82f6;"><small style="color:#64748b; font-size:0.68rem;">OMSET NONTUNAI</small><h3 id="stat-noncash" style="color:var(--primary); font-size:0.98rem;">Rp 0</h3></div>
                 <div class="stat-box" style="border-left-color:#64748b;"><small style="color:#64748b; font-size:0.68rem;">MODAL (HPP)</small><h3 id="stat-modal" style="color:#475569; font-size:0.98rem;">Rp 0</h3></div>
-                <div class="stat-box" style="border-left-color:var(--danger);"><small style="color:#64748b; font-size:0.68rem;">POTONGAN RETUR</small><h3 id="stat-return-cut" style="color:var(--danger); font-size:0.98rem;">Rp 0</h3></div>
+                <div class="stat-box" style="border-left-color:var(--danger);"><small style="color:#64748b; font-size:0.68rem;">POTONGAN RETUR (NOTA LAMA)</small><h3 id="stat-return-cut" style="color:var(--danger); font-size:0.98rem;">Rp 0</h3></div>
                 <div class="stat-box" style="border-left-color:var(--success);"><small style="color:#64748b; font-size:0.68rem;">LABA BERSIH</small><h3 id="stat-profit" style="color:var(--success); font-size:0.98rem;">Rp 0</h3></div>
             </div>
 
@@ -355,6 +355,7 @@
                 </div>
                 <button id="btn-toggle-asset" class="toggle-more-btn" style="display:none;" onclick="showAllAsset=!showAllAsset; renderAdmin();"></button>
             </div>
+
             <!-- PENGATURAN TOKO & AKUN -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:8px;">🏪 Pengaturan Nama Toko, Akun & PIN</h3>
@@ -392,7 +393,6 @@
         </div>
         <div id="recent-receipts-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div></div>
-
     <!-- SPLIT BILL MODAL -->
     <div class="modal" id="modal-split"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -510,6 +510,7 @@
         </div>
         <div class="grid-2"><button onclick="closeModal('modal-weigh')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="confirmWeighItem()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">MASUK KERANJANG</button></div>
     </div></div>
+
     <div class="modal" id="modal-bulk-po"><div class="modal-content wide">
         <h3>Kulakan / PO Cepat</h3>
         <p style="font-size:0.74rem; color:#64748b; margin-bottom:9px;">Stok lama tetap mengikuti HPP lama sampai habis (0), lalu otomatis berpindah ke HPP PO baru.</p>
@@ -586,7 +587,6 @@
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-settle')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-settle" onclick="processSettle()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN & CETAK</button></div>
     </div></div>
-
     <div class="modal" id="modal-prod"><div class="modal-content">
         <h3 id="modal-prod-title" style="margin-bottom:9px;">Tambah Produk</h3>
         <input type="hidden" id="edit-prod-id">
@@ -619,7 +619,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "8605420305:AAFvVkxrqCRp-xsWakwD49uTSuOSLtvggTk";
         const TG_CHAT_ID = "8563167649";
-        const SCHEMA_VER = "v9.9.9", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
+        const SCHEMA_VER = "v10.0.0", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -627,7 +627,10 @@
         }
 
         const $ = id => document.getElementById(id);
-        const fmtRp = n => `Rp ${Math.round(Number(n) || 0).toLocaleString('id-ID')}`;
+        const fmtRp = n => {
+            const num = Math.round(Number(n) || 0);
+            return num < 0 ? `-Rp ${Math.abs(num).toLocaleString('id-ID')}` : `Rp ${num.toLocaleString('id-ID')}`;
+        };
         const fmtQty = (q, u) => u === 'kg' ? `${Number(Number(q || 0).toFixed(3))} kg` : `${Number(q || 0)} pcs`;
         const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
         const closeModal = id => $(id).style.display = 'none';
@@ -976,7 +979,6 @@
             stockLogs = stockLogs.filter(l => daysBetween(ensureRecordDateStr(l), today) <= REPORT_MAX_DAYS);
             returnLogs = returnLogs.filter(r => daysBetween(ensureRecordDateStr(r), today) <= REPORT_MAX_DAYS);
         }
-
         // --- 5. LOGIN PIN, LUPA PIN & PENGATURAN TOKO ---
         function pressPin(n) { if (currentPin.length < 6) { currentPin += n; updateDots(); } }
         function clearPin() { currentPin = ""; updateDots(); }
@@ -1052,6 +1054,7 @@
             $(`view-${tab}`).classList.add('active'); el?.classList.add('active');
             if (tab === 'admin') applyDatePreset();
         }
+
         // --- 6. TELEGRAM & OTOMATIS AKHIR TAHUN / KADALUARSA ---
         const sendTelegram = text => (!navigator.onLine || !TG_TOKEN || !TG_CHAT_ID) ? Promise.resolve(false) :
             fetchTO(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: TG_CHAT_ID, text }) }).then(r => r.ok).catch(() => false);
@@ -1077,7 +1080,7 @@
                 if (!isAutoYear) { alert("Token/Chat ID Telegram belum diisi. Laporan diunduh ke perangkat."); downloadBlob(blob, fname); }
                 return false;
             }
-            const summary = `📊 LAPORAN ${sName}\nPeriode: ${lbl}\n• Omset Tunai: ${fmtRp(rep.cash)}\n• Omset Non-Tunai: ${fmtRp(rep.noncash)}\n• Total Omset: ${fmtRp(rep.cash + rep.noncash)}\n• Modal (HPP): ${fmtRp(rep.modal)}\n• Potongan Retur: -${fmtRp(rep.retCut)}\n• Laba Bersih: ${fmtRp(rep.profit)}\n• Sisa Belum Bayar: ${fmtRp(rep.piutang)}`;
+            const summary = `📊 LAPORAN ${sName}\nPeriode: ${lbl}\n• Omset Tunai: ${fmtRp(rep.cash)}\n• Omset Non-Tunai: ${fmtRp(rep.noncash)}\n• Total Omset: ${fmtRp(rep.cash + rep.noncash)}\n• Modal (HPP): ${fmtRp(rep.modal)}\n• Potongan Laba Retur (Nota Lama): -${fmtRp(rep.retCut)}\n• Laba Bersih: ${fmtRp(rep.profit)}\n• Sisa Belum Bayar: ${fmtRp(rep.piutang)}`;
             const ok = (await sendTelegramDoc(blob, fname, `📄 ${sName} — ${lbl}`)) || (await sendTelegram(summary));
             if (!isAutoYear) alert(ok ? "Laporan terkirim ke Telegram Owner!" : "Gagal kirim ke Telegram. Pastikan koneksi internet stabil.");
             return ok;
@@ -1190,7 +1193,6 @@
                 if (p) { p.unitType === 'kg' ? openWeighModal(p) : addToCart(p); clearSearch(); }
             });
         }
-
         // --- 7B. 3 HISTORI TRANSAKSI TERAKHIR (KHUSUS CETAK NOTA SAJA TANPA RETUR) ---
         function getLastThreeReceipts() {
             return sales
@@ -1248,6 +1250,7 @@
                 isSettled: String(s.method || '').includes('[LUNAS]')
             });
         });
+
         // --- 8. KERANJANG & TIMBANG ---
         function openWeighModal(p) {
             activeWeighProd = p;
@@ -1403,7 +1406,6 @@
                 }
             });
         }
-
         function commitSingleBill(itemsList, paid, method, cust, now, suffix = "") {
             const total = itemsList.reduce((s, i) => s + getItemSub(i), 0);
             const diff = paid - total;
@@ -1446,8 +1448,9 @@
             else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan tanpa cetak nota.`);
 
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-checkout');
-    }
-     // --- 9B. SPLIT BILL (PISAH NOTA) ---
+        }
+
+        // --- 9B. SPLIT BILL (PISAH NOTA) ---
         function openSplitBillModal() {
             cart = cart.filter(c => c.qty > 0);
             renderCart();
@@ -1615,6 +1618,12 @@
             $('settle-rem-display').innerText = fmtRp(Math.abs(diff));
             $('settle-rem-display').style.color = diff >= 0 ? "var(--success)" : "var(--danger)";
         }
+        function calcSettleChange() {
+            const diff = (Number($('settle-amount').value) || 0) - (activeSettleCustomer?.totalRemaining || 0);
+            $('settle-status-label').innerText = diff >= 0 ? "Kembalian:" : "Sisa Kurang:";
+            $('settle-rem-display').innerText = fmtRp(Math.abs(diff));
+            $('settle-rem-display').style.color = diff >= 0 ? "var(--success)" : "var(--danger)";
+        }
 
         function processSettle() {
             if (!activeSettleCustomer) return;
@@ -1654,6 +1663,7 @@
             }
             updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-settle');
         }
+
         // --- 11. PO CEPAT & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1739,7 +1749,6 @@
             stockLogs.unshift(log); saveLocal(); enqueueSync('products', p); enqueueSync('stockLogs', log);
             closeModal('modal-stocklog'); renderAdmin(); renderCatalog();
         }
-
         // --- 12. FILTER KALENDER, ADMIN, TOTAL ASET HPP & REFUND PER ITEM ---
         function getPresetBounds(preset, ref = new Date()) {
             const y = ref.getFullYear(), m = ref.getMonth(), dow = ref.getDay(), diffMon = dow === 0 ? 6 : dow - 1;
@@ -1770,14 +1779,32 @@
             const fLogs = stockLogs.filter(l => inRange(ensureRecordDateStr(l), fromStr, toStr));
             const fReturns = returnLogs.filter(r => inRange(ensureRecordDateStr(r), fromStr, toStr))
                 .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            let cash = 0, noncash = 0, modal = 0, profit = 0;
+
+            let cash = 0, noncash = 0, modal = 0, grossProfit = 0;
             fSales.forEach(s => {
-                if (s.method?.includes('NONTUNAI')) noncash += Number(s.total) || 0; else cash += Number(s.total) || 0;
-                modal += Number(s.cost) || 0; profit += Number(s.profit) || 0;
+                if (s.method?.includes('NONTUNAI')) noncash += Number(s.total) || 0;
+                else cash += Number(s.total) || 0;
+                modal += Number(s.cost) || 0;
+                grossProfit += Number(s.profit) || 0;
             });
-            const retCut = fReturns.reduce((sum, r) => sum + (Number(r.profitDelta) || 0), 0);
+
+            // Hanya potong omset, modal & laba untuk retur yang nota aslinya berasal dari luar periode filter
+            // (Jika nota berasal dari periode yang sama, omset & labanya di fSales sudah otomatis berkurang saat refund)
+            const crossPeriodReturns = fReturns.filter(r => {
+                const origDate = normalizeDateStr(r.origDateStr || '', false);
+                return origDate && !inRange(origDate, fromStr, toStr);
+            });
+
+            const retOmzetCut = crossPeriodReturns.reduce((sum, r) => sum + (Number(r.refundAmount) || 0), 0);
+            const retCostCut = crossPeriodReturns.reduce((sum, r) => sum + (Number(r.costDelta) || 0), 0);
+            const retCut = crossPeriodReturns.reduce((sum, r) => sum + (Number(r.profitDelta) || 0), 0);
+
+            cash -= retOmzetCut;
+            modal = Math.max(0, modal - retCostCut);
+            const profit = grossProfit - retCut;
             const piutang = pendingTx.reduce((sum, p) => sum + (Number(p.remaining) || 0), 0);
-            return { fSales, fLogs, fReturns, cash, noncash, modal, profit, retCut, piutang };
+
+            return { fSales, fLogs, fReturns, cash, noncash, modal, profit, retCut, retOmzetCut, piutang };
         }
 
         function getEndingStockMap(toStr) {
@@ -1799,7 +1826,8 @@
             $('active-period-label').innerText = `Periode: ${label}${fromStr || toStr ? ` (${fromStr} s.d. ${toStr})` : ''}`;
             const rep = computePeriodData(fromStr, toStr);
             $('stat-cash').innerText = fmtRp(rep.cash); $('stat-noncash').innerText = fmtRp(rep.noncash);
-            $('stat-modal').innerText = fmtRp(rep.modal); $('stat-return-cut').innerText = `-${fmtRp(rep.retCut)}`;
+            $('stat-modal').innerText = fmtRp(rep.modal);
+            $('stat-return-cut').innerHTML = `-${fmtRp(rep.retCut)}${rep.retOmzetCut > 0 ? `<div style="font-size:0.66rem;color:#64748b;font-weight:normal;">Pot. Omset Nota Lama: -${fmtRp(rep.retOmzetCut)}</div>` : ''}`;
             $('stat-profit').innerText = fmtRp(rep.profit);
 
             const sqRaw = $('admin-search-sales').value, sq = sqRaw.trim().toLowerCase();
@@ -1887,11 +1915,13 @@
                 btnInv.style.display = 'block';
                 btnInv.innerText = showAllInv ? `Ringkas (${invLimit} Barang)` : `Tampilkan Semua (${fProds.length} Barang)`;
             } else btnInv.style.display = 'none';
-        // RIWAYAT RETUR RINGKAS (3 TERBARU)
+
+            // RIWAYAT RETUR RINGKAS (3 TERBARU)
             const visibleReturns = showAllRet ? rep.fReturns : rep.fReturns.slice(0, RET_LIMIT);
-            $('admin-returnlog-list').innerHTML = visibleReturns.map(r =>
-                `<tr><td><small>${ensureRecordDateStr(r)}</small></td><td><b>${esc(r.origSaleId)}</b></td><td>${esc(r.prodName)} (${fmtQty(r.qty, r.unitType)})</td><td style="color:var(--danger);">-${fmtRp(r.refundAmount)}</td><td style="color:var(--danger);">-${fmtRp(r.profitDelta)}</td><td>${esc(r.reason)}</td></tr>`
-            ).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada retur layak jual.</td></tr>`;
+            $('admin-returnlog-list').innerHTML = visibleReturns.map(r => {
+                const origBadge = r.origDateStr ? `<br><small style="color:#64748b;">Nota: ${esc(r.origDateStr)}</small>` : '';
+                return `<tr><td><small>${ensureRecordDateStr(r)}</small>${origBadge}</td><td><b>${esc(r.origSaleId)}</b></td><td>${esc(r.prodName)} (${fmtQty(r.qty, r.unitType)})</td><td style="color:var(--danger);">-${fmtRp(r.refundAmount)}</td><td style="color:var(--danger);">-${fmtRp(r.profitDelta)}</td><td>${esc(r.reason)}</td></tr>`;
+            }).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada retur layak jual.</td></tr>`;
 
             const btnRet = $('btn-toggle-ret');
             if (rep.fReturns.length > RET_LIMIT) {
@@ -1962,7 +1992,6 @@
             const btnAll = e.target.closest('[data-ref-all]');
             if (btnAll) return processRefund(btnAll.dataset.refAll, -1);
         });
-
         $('admin-prod-list').addEventListener('click', e => {
             const ed = e.target.closest('[data-edit]');
             if (ed) return openProdModal(ed.dataset.edit);
@@ -2022,6 +2051,7 @@
             enqueueSync('sales', s);
             saveLocal(); renderAdmin(); renderCatalog();
         }
+
         // --- 13. PRODUK CRUD ---
         function toggleProdUnitLabels() {
             const w = $('p-unit-type').value === 'kg';
@@ -2126,7 +2156,7 @@
             const tblRows = (arr, empty) => arr.length ? arr.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.name)}</td><td class="tr-r">${fmtQty(b.qty, b.u)}</td><td class="tr-r">${fmtRp(b.omzet)}</td><td class="tr-r">${fmtQty(b.stock, b.u)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;">${empty}</td></tr>`;
 
             return `${header}
-            <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
+            <table class="pdf-table"><tr><th>Omset Tunai</th><th>Non-Tunai</th><th>Total Omset</th><th>Modal</th><th>Pot. Laba Retur</th><th>Laba Bersih</th><th>Piutang Aktif</th></tr>
             <tr><td class="tr-r"><b>${fmtRp(rep.cash)}</b></td><td class="tr-r"><b>${fmtRp(rep.noncash)}</b></td><td class="tr-r"><b>${fmtRp(rep.cash + rep.noncash)}</b></td><td class="tr-r">${fmtRp(rep.modal)}</td><td class="tr-r">-${fmtRp(rep.retCut)}</td><td class="tr-r"><b>${fmtRp(rep.profit)}</b></td><td class="tr-r"><b>${fmtRp(rep.piutang)}</b></td></tr></table>
             <h3>1. 20 Barang Paling Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Stok Akhir</th></tr></thead><tbody>${tblRows(top20, 'Kosong')}</tbody></table>
             <h3>2. 10 Barang Jarang Laku</h3><table class="pdf-table"><thead><tr><th>No</th><th>Barang</th><th class="tr-r">Terjual</th><th class="tr-r">Omset</th><th class="tr-r">Stok Akhir</th></tr></thead><tbody>${tblRows(slow10, 'Kosong')}</tbody></table>
@@ -2134,7 +2164,6 @@
             <h3>4. Penyusutan Barang</h3><table class="pdf-table"><thead><tr><th>Tanggal</th><th>Barang</th><th class="tr-r">Susut</th><th>Alasan</th></tr></thead><tbody>${rep.fLogs.filter(l=>l.type==='SUSUT').map(l=>`<tr><td>${ensureRecordDateStr(l)}</td><td>${esc(l.prodName)}</td><td class="tr-r">-${fmtQty(l.qty,l.unitType)}</td><td>${esc(l.note)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">Tidak ada</td></tr>'}</tbody></table>
             <h3>5. Stok Akhir Periode (${esc(endDateLabel)})</h3><table class="pdf-table"><thead><tr><th>No</th><th>PLU</th><th>Barang</th><th class="tr-r">Harga</th><th class="tr-r">Stok Akhir</th></tr></thead><tbody>${stockRows}</tbody></table>`;
         }
-
         function openPDFPreviewModal() {
             setPDFPreviewMode('full');
             $('modal-pdf-preview').style.display = 'flex';
