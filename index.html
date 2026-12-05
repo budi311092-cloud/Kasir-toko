@@ -73,6 +73,14 @@
         .total-row { display:flex; justify-content:space-between; font-size:1.08rem; font-weight:800; margin-bottom:7px; color:var(--dark); }
         .btn-pay { width:100%; padding:10px; background:var(--success); color:#fff; border:none; border-radius:10px; font-weight:bold; font-size:0.92rem; }
         .btn-pay:disabled { background:#cbd5e1; cursor:not-allowed; }
+        .btn-split { width:100%; margin-top:6px; padding:8px; background:#eff6ff; color:var(--primary); border:1.5px solid #bfdbfe; border-radius:10px; font-weight:bold; font-size:0.82rem; }
+        .btn-split:disabled { background:#f1f5f9; color:#94a3b8; border-color:#e2e8f0; cursor:not-allowed; }
+
+        /* SPLIT BILL */
+        .sb-item-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 8px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; margin-bottom:5px; }
+        .sb-item-row.checked { border-color:var(--primary); background:#eff6ff; }
+        .sb-bill-box { border:1px solid #cbd5e1; border-radius:10px; padding:9px 10px; background:#f8fafc; margin-bottom:8px; }
+        .sb-bill-box.b2 { border-color:#93c5fd; background:#eff6ff; }
 
         /* ADMIN */
         .admin-container { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding-bottom:28px; }
@@ -162,7 +170,6 @@
             <button class="tab-btn" style="background:var(--danger); color:#fff;" onclick="logout()">KELUAR</button>
         </div>
     </header>
-
     <!-- KASIR VIEW -->
     <div id="view-kasir" class="main-view active">
         <div class="pos-left">
@@ -193,9 +200,11 @@
             <div class="cart-footer">
                 <div class="total-row"><span>TOTAL</span><span id="cart-total">Rp 0</span></div>
                 <button class="btn-pay" id="btn-checkout" disabled onclick="openCheckout()">BAYAR SEKARANG</button>
+                <button class="btn-split" id="btn-split-bill" disabled onclick="openSplitBillModal()">✂️ SPLIT BILL (PISAH NOTA)</button>
             </div>
         </div>
     </div>
+
     <!-- ADMIN VIEW -->
     <div id="view-admin" class="main-view">
         <div class="admin-container">
@@ -238,7 +247,7 @@
                 <div class="stat-box" style="border-left-color:var(--success);"><small style="color:#64748b; font-size:0.68rem;">LABA BERSIH</small><h3 id="stat-profit" style="color:var(--success); font-size:0.98rem;">Rp 0</h3></div>
             </div>
 
-            <!-- RINCIAN PENJUALAN & OMSET PER NOTA (3 TERBARU + PENCARIAN PER PERIODE) -->
+            <!-- RINCIAN PENJUALAN & OMSET PER NOTA -->
             <div class="card">
                 <div style="margin-bottom:6px;">
                     <h3 style="font-size:0.96rem;">🧾 Rincian Penjualan & Omset (Per Nota)</h3>
@@ -285,7 +294,6 @@
                 <div style="overflow-x:auto;"><table><thead><tr><th>PLU</th><th>Nama & Batch</th><th>HPP / Jual</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="admin-prod-list"></tbody></table></div>
                 <button id="btn-toggle-inv" class="toggle-more-btn" style="display:none;" onclick="showAllInv=!showAllInv; renderAdmin();"></button>
             </div>
-
             <!-- RIWAYAT RETUR & STOK -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:4px;">Riwayat Retur Layak Jual (Terpotong di Tanggal Proses)</h3>
@@ -311,6 +319,87 @@
     </div>
 
     <!-- MODALS -->
+    <!-- SPLIT BILL MODAL -->
+    <div class="modal" id="modal-split"><div class="modal-content wide">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3>✂️ Split Bill / Pisah Nota (1x Transaksi)</h3>
+            <button onclick="closeModal('modal-split')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button>
+        </div>
+        <p style="font-size:0.74rem; color:#64748b; margin-bottom:8px;">Centang & atur jumlah item untuk masuk ke <b>Nota 2 (Pisah)</b>. Item yang tidak dicentang tetap masuk ke <b>Nota 1 (Utama)</b>.</p>
+        <div id="sb-items-list" style="max-height:30vh; overflow-y:auto; margin-bottom:9px;"></div>
+
+        <div class="grid-2">
+            <!-- NOTA 1 (UTAMA) -->
+            <div class="sb-bill-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <b style="font-size:0.84rem; color:var(--dark);">🧾 NOTA 1 (UTAMA)</b>
+                    <b id="sb-tot-1" style="color:var(--success); font-size:0.92rem;">Rp 0</b>
+                </div>
+                <div class="grid-2" style="margin-bottom:6px;">
+                    <button type="button" class="pm-btn active" style="padding:6px;font-size:0.75rem;" id="sb1-pm-tunai" onclick="setSBMethod(1,'TUNAI')">💵 TUNAI</button>
+                    <button type="button" class="pm-btn" style="padding:6px;font-size:0.75rem;" id="sb1-pm-nontunai" onclick="setSBMethod(1,'NONTUNAI')">💳 NONTUNAI</button>
+                </div>
+                <div id="sb1-bank-box" class="grid-2" style="display:none; margin-bottom:6px;">
+                    <button type="button" class="pm-btn active" style="padding:5px;font-size:0.72rem;" id="sb1-bank-bca" onclick="setSBBank(1,'BCA')">BCA</button>
+                    <button type="button" class="pm-btn" style="padding:5px;font-size:0.72rem;" id="sb1-bank-mandiri" onclick="setSBBank(1,'MANDIRI')">MANDIRI</button>
+                </div>
+                <div class="fg" style="margin-bottom:6px;">
+                    <label>Dibayar Nota 1 (Rp)</label>
+                    <div style="display:flex; gap:5px;">
+                        <input type="number" id="sb1-paid" oninput="updateSplitPreview()">
+                        <button type="button" class="qc-btn" style="white-space:nowrap;" onclick="$('sb1-paid').value=sbTotals[1]; updateSplitPreview();">Pas</button>
+                    </div>
+                </div>
+                <div class="fg" style="margin-bottom:5px;">
+                    <label>Pelanggan Nota 1 <span id="sb1-cust-req" style="font-weight:normal;color:#64748b;">(Opsional)</span></label>
+                    <input id="sb1-cust" placeholder="Nama pelanggan Nota 1">
+                </div>
+                <div style="font-size:0.76rem; font-weight:bold; display:flex; justify-content:space-between;">
+                    <span id="sb1-diff-lbl">Kembalian:</span><span id="sb1-diff-val" style="color:var(--success);">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- NOTA 2 (PISAH) -->
+            <div class="sb-bill-box b2">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <b style="font-size:0.84rem; color:var(--primary);">🧾 NOTA 2 (PISAH)</b>
+                    <b id="sb-tot-2" style="color:var(--primary); font-size:0.92rem;">Rp 0</b>
+                </div>
+                <div class="grid-2" style="margin-bottom:6px;">
+                    <button type="button" class="pm-btn active" style="padding:6px;font-size:0.75rem;" id="sb2-pm-tunai" onclick="setSBMethod(2,'TUNAI')">💵 TUNAI</button>
+                    <button type="button" class="pm-btn" style="padding:6px;font-size:0.75rem;" id="sb2-pm-nontunai" onclick="setSBMethod(2,'NONTUNAI')">💳 NONTUNAI</button>
+                </div>
+                <div id="sb2-bank-box" class="grid-2" style="display:none; margin-bottom:6px;">
+                    <button type="button" class="pm-btn active" style="padding:5px;font-size:0.72rem;" id="sb2-bank-bca" onclick="setSBBank(2,'BCA')">BCA</button>
+                    <button type="button" class="pm-btn" style="padding:5px;font-size:0.72rem;" id="sb2-bank-mandiri" onclick="setSBBank(2,'MANDIRI')">MANDIRI</button>
+                </div>
+                <div class="fg" style="margin-bottom:6px;">
+                    <label>Dibayar Nota 2 (Rp)</label>
+                    <div style="display:flex; gap:5px;">
+                        <input type="number" id="sb2-paid" oninput="updateSplitPreview()">
+                        <button type="button" class="qc-btn" style="white-space:nowrap;" onclick="$('sb2-paid').value=sbTotals[2]; updateSplitPreview();">Pas</button>
+                    </div>
+                </div>
+                <div class="fg" style="margin-bottom:5px;">
+                    <label>Pelanggan Nota 2 <span id="sb2-cust-req" style="font-weight:normal;color:#64748b;">(Opsional)</span></label>
+                    <input id="sb2-cust" placeholder="Nama pelanggan Nota 2">
+                </div>
+                <div style="font-size:0.76rem; font-weight:bold; display:flex; justify-content:space-between;">
+                    <span id="sb2-diff-lbl">Kembalian:</span><span id="sb2-diff-val" style="color:var(--success);">Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <label class="print-opt" style="display:flex; margin-bottom:8px;">
+            <input type="checkbox" id="chk-print-split" checked>
+            <span>🖨️ Cetak Nota 1 & Nota 2 Setelah Simpan</span>
+        </label>
+        <div class="grid-2">
+            <button onclick="closeModal('modal-split')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button>
+            <button onclick="processSplitBill()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAIKAN SPLIT BILL (2 NOTA)</button>
+        </div>
+    </div></div>
+
     <div class="modal" id="modal-pdf-preview"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
             <h3>📄 Pratinjau & Print Laporan</h3>
@@ -361,7 +450,6 @@
         <button onclick="addPORow()" style="width:100%; padding:8px; background:#eff6ff; color:var(--primary); border:1px dashed var(--primary); border-radius:8px; font-weight:bold; margin-bottom:9px;">+ Tambah Baris Barang</button>
         <div class="grid-2"><button onclick="closeModal('modal-bulk-po')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button onclick="saveBulkPO()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN STOK MASUK</button></div>
     </div></div>
-
     <div class="modal" id="modal-stocklog"><div class="modal-content">
         <h3 style="margin-bottom:9px;">Catat Barang Susut / Rusak</h3>
         <div class="fg"><label>Tanggal Susut</label><input type="date" id="sl-date"></div>
@@ -401,6 +489,7 @@
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-pay" onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
     </div></div>
+
     <div class="modal" id="modal-pending"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;"><h3>Daftar Belum Bayar / Kurang Bayar</h3><button onclick="closeModal('modal-pending')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button></div>
         <div id="pending-list" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -459,7 +548,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "";   // Isi Token Bot Telegram Owner
         const TG_CHAT_ID = ""; // Isi Chat ID Telegram Owner
-        const SCHEMA_VER = "v9.9.4", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
+        const SCHEMA_VER = "v9.9.6", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -494,6 +583,7 @@
 
         let currentPin = "", activeSession = null, cart = [], isSyncing = false, lastKeystrokeTime = 0;
         let payState = { pay: { method: 'TUNAI', bank: 'BCA' }, settle: { method: 'TUNAI', bank: 'BCA' } };
+        let sbPay = { 1: { method: 'TUNAI', bank: 'BCA' }, 2: { method: 'TUNAI', bank: 'BCA' } }, sbTotals = { 1: 0, 2: 0 };
         let activeSettleCustomer = null, activeWeighProd = null, weighInputMode = "weight";
         let showAllExp = false, showAllInv = false, showAllSales = false, pdfPreviewMode = 'full';
 
@@ -576,7 +666,7 @@
             syncProductActiveCost(p);
         }
 
-        // --- 3. PEMETAAN DATABASE FIREBASE (pos_produk, pos_laporan, pos_expired) ---
+        // --- 3. PEMETAAN DATABASE FIREBASE ---
         const parseNodeEntries = raw => !raw ? [] : Array.isArray(raw) ? raw.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === 'object') : typeof raw === 'object' ? Object.entries(raw).filter(([, v]) => v && typeof v === 'object') : [];
 
         function mapLegacyProduct(raw, key) {
@@ -1006,7 +1096,9 @@
             const subEl = $(`cart-sub-${idx}`);
             if (subEl) subEl.innerText = fmtRp(getItemSub(it));
             $('cart-total').innerText = fmtRp(getCartTotal());
-            $('btn-checkout').disabled = !cart.some(c => c.qty > 0);
+            const hasValid = cart.some(c => c.qty > 0);
+            $('btn-checkout').disabled = !hasValid;
+            $('btn-split-bill').disabled = !hasValid;
         }
 
         function renderCart() {
@@ -1022,10 +1114,11 @@
                 </div>`;
             }).join('');
             $('cart-total').innerText = fmtRp(getCartTotal());
-            $('btn-checkout').disabled = !cart.some(c => c.qty > 0);
+            const hasValid = cart.some(c => c.qty > 0);
+            $('btn-checkout').disabled = !hasValid;
+            $('btn-split-bill').disabled = !hasValid;
         }
-
-        // --- 9. CHECKOUT & BILL BELUM BAYAR ---
+        // --- 9. CHECKOUT, SPLIT BILL & RECORD BUILDER ---
         function setMethod(ctx, m) {
             payState[ctx].method = m;
             const p = ctx === 'pay' ? 'pm' : 'spm', box = ctx === 'pay' ? 'bank-selection' : 'settle-bank-box';
@@ -1063,46 +1156,189 @@
             $('cust-req-tag').style.color = diff < 0 ? "var(--danger)" : "#64748b";
         }
 
-        function processTransaction() {
-            const total = getCartTotal(), paid = Number($('pay-input').value) || 0, diff = paid - total;
-            const cust = $('cust-name').value.trim();
-            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-checkout').checked;
-            const method = payState.pay.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.pay.bank})`;
-            const cashier = activeSession?.name || 'Kasir', now = new Date(), dateStr = formatLocalDate(now);
-            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-            if (diff < 0 && !cust) { $('cust-name').focus(); return alert("Masukkan Nama Pelanggan untuk Kurang Bayar!"); }
-
-            let totalSaleCost = 0;
-            cart.forEach(it => {
+        function deductCartStock(itemsList) {
+            itemsList.forEach(it => {
                 const p = products.find(x => String(x.id) === String(it.id));
                 if (p) {
                     p.stock = Number((p.stock - it.qty).toFixed(3));
                     const itemCostTotal = consumeBatchesFEFO(p, it.qty);
                     it.cost = it.qty > 0 ? Number((itemCostTotal / it.qty).toFixed(2)) : (Number(p.cost) || 0);
-                    totalSaleCost += itemCostTotal;
                     p.updatedAt = Date.now();
                     enqueueSync('products', p);
-                } else {
-                    totalSaleCost += Math.round((Number(it.cost) || 0) * it.qty);
                 }
             });
+        }
+
+        function commitSingleBill(itemsList, paid, method, cust, now, suffix = "") {
+            const total = itemsList.reduce((s, i) => s + getItemSub(i), 0);
+            const diff = paid - total;
+            const cashier = activeSession?.name || 'Kasir';
+            const dateStr = formatLocalDate(now);
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const ts = now.getTime() + (suffix ? Number(suffix) : 0);
+            const uid = Date.now().toString().slice(-6) + (suffix ? `-${suffix}` : '');
 
             if (diff < 0) {
-                const id = "KB-" + Date.now().toString().slice(-6);
-                const pend = { id, timestamp: Date.now(), updatedAt: Date.now(), dateStr, timeStr, cashier, customer: cust, items: cart.map(c => ({ ...c })), total, paid, remaining: Math.abs(diff), history: [{ date: `${dateStr} ${timeStr}`, amount: paid, method, cashier, note: `Awal nota ${id}` }] };
-                pendingTx.push(pend); saveLocal(); enqueueSync('pending', pend);
-                if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, items: cart, total, paid, change: 0, remaining: Math.abs(diff), method, customer: cust, isPending: true });
-                alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
+                const id = "KB-" + uid;
+                const pend = { id, timestamp: ts, updatedAt: ts, dateStr, timeStr, cashier, customer: cust, items: itemsList.map(c => ({ ...c })), total, paid, remaining: Math.abs(diff), history: [{ date: `${dateStr} ${timeStr}`, amount: paid, method, cashier, note: `Awal nota ${id}` }] };
+                pendingTx.push(pend);
+                enqueueSync('pending', pend);
+                return { isPending: true, receipt: { id, date: now.toLocaleString('id-ID'), cashier, items: itemsList, total, paid, change: 0, remaining: Math.abs(diff), method, customer: cust, isPending: true } };
             } else {
-                const cost = Math.round(totalSaleCost), id = "TRX-" + Date.now().toString().slice(-6);
-                const sale = { id, timestamp: Date.now(), updatedAt: Date.now(), dateStr, timeStr, cashier, customer: cust, items: cart.map(c => ({ ...c })), total, cost, profit: total - cost, paid, change: diff, method };
-                sales.unshift(sale); saveLocal(); enqueueSync('sales', sale);
-                if (doPrint) printReceipt({ id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: cart, total, paid, change: diff, method });
-                else alert(`Transaksi ${id} tersimpan tanpa cetak nota.`);
+                const cost = Math.round(itemsList.reduce((s, i) => s + (Number(i.cost) || 0) * i.qty, 0));
+                const id = "TRX-" + uid;
+                const sale = { id, timestamp: ts, updatedAt: ts, dateStr, timeStr, cashier, customer: cust, items: itemsList.map(c => ({ ...c })), total, cost, profit: total - cost, paid, change: diff, method };
+                sales.unshift(sale);
+                enqueueSync('sales', sale);
+                return { isPending: false, receipt: { id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: itemsList, total, paid, change: diff, method } };
             }
+        }
+
+        function processTransaction() {
+            const total = getCartTotal(), paid = Number($('pay-input').value) || 0, diff = paid - total;
+            const cust = $('cust-name').value.trim();
+            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-checkout').checked;
+            const method = payState.pay.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.pay.bank})`;
+
+            if (diff < 0 && !cust) { $('cust-name').focus(); return alert("Masukkan Nama Pelanggan untuk Kurang Bayar!"); }
+
+            deductCartStock(cart);
+            const res = commitSingleBill(cart, paid, method, cust, new Date());
+            saveLocal();
+
+            if (doPrint) printReceipt(res.receipt);
+            if (res.isPending) alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
+            else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan tanpa cetak nota.`);
+
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-checkout');
         }
+
+        // --- 9B. SPLIT BILL (PISAH NOTA — TERSEDIA UNTUK SEMUA KASIR & ADMIN) ---
+        function openSplitBillModal() {
+            cart = cart.filter(c => c.qty > 0);
+            renderCart();
+            if (!cart.length) return;
+
+            $('sb-items-list').innerHTML = cart.map((it, idx) => {
+                const isW = it.unitType === 'kg';
+                const qtyCtrl = isW
+                    ? `<small style="color:#64748b;">${fmtQty(it.qty, 'kg')}</small>`
+                    : (it.qty > 1
+                        ? `<span style="font-size:0.72rem;color:#475569;">Pisah: <input type="number" id="sb-qty-${idx}" min="1" max="${it.qty}" value="${it.qty}" disabled oninput="updateSplitPreview()" style="width:46px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:5px;text-align:center;font-weight:bold;"> / ${it.qty}</span>`
+                        : `<small style="color:#64748b;">1 pcs</small>`);
+                return `<label class="sb-item-row" id="sb-row-${idx}">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" id="sb-chk-${idx}" onchange="toggleSplitRow(${idx})" style="width:18px;height:18px;accent-color:var(--primary);">
+                        <div><b style="font-size:0.82rem;">${esc(it.name)}</b><br><small style="color:#64748b;">${fmtQty(it.qty, it.unitType)} • ${fmtRp(getItemSub(it))}</small></div>
+                    </div>
+                    <div>${qtyCtrl}</div>
+                </label>`;
+            }).join('');
+
+            $('sb1-paid').value = $('sb2-paid').value = $('sb1-cust').value = $('sb2-cust').value = '';
+            $('chk-print-split').checked = true;
+            setSBMethod(1, 'TUNAI');
+            setSBMethod(2, 'TUNAI');
+            updateSplitPreview();
+            $('modal-split').style.display = 'flex';
+        }
+
+        function toggleSplitRow(idx) {
+            const chk = $(`sb-chk-${idx}`).checked;
+            $(`sb-row-${idx}`).classList.toggle('checked', chk);
+            const qInp = $(`sb-qty-${idx}`);
+            if (qInp) qInp.disabled = !chk;
+            updateSplitPreview();
+        }
+
+        function setSBMethod(n, m) {
+            sbPay[n].method = m;
+            $(`sb${n}-pm-tunai`).classList.toggle('active', m === 'TUNAI');
+            $(`sb${n}-pm-nontunai`).classList.toggle('active', m === 'NONTUNAI');
+            $(`sb${n}-bank-box`).style.display = m === 'NONTUNAI' ? 'grid' : 'none';
+            if (m === 'NONTUNAI') $(`sb${n}-paid`).value = sbTotals[n];
+            updateSplitPreview();
+        }
+
+        function setSBBank(n, b) {
+            sbPay[n].bank = b;
+            $(`sb${n}-bank-bca`).classList.toggle('active', b === 'BCA');
+            $(`sb${n}-bank-mandiri`).classList.toggle('active', b === 'MANDIRI');
+        }
+
+        function getSplitPartitions() {
+            const bill1 = [], bill2 = [];
+            cart.forEach((it, idx) => {
+                const chk = $(`sb-chk-${idx}`)?.checked;
+                if (!chk) {
+                    bill1.push({ ...it });
+                    return;
+                }
+                if (it.unitType === 'kg' || it.qty <= 1) {
+                    bill2.push({ ...it });
+                    return;
+                }
+                const qInp = $(`sb-qty-${idx}`);
+                const splitQty = Math.min(it.qty, Math.max(1, parseInt(qInp?.value, 10) || it.qty));
+                const remQty = it.qty - splitQty;
+                bill2.push({ ...it, qty: splitQty });
+                if (remQty > 0) bill1.push({ ...it, qty: remQty });
+            });
+            return { bill1, bill2 };
+        }
+
+        function updateSplitPreview() {
+            const { bill1, bill2 } = getSplitPartitions();
+            sbTotals[1] = bill1.reduce((s, i) => s + getItemSub(i), 0);
+            sbTotals[2] = bill2.reduce((s, i) => s + getItemSub(i), 0);
+            $('sb-tot-1').innerText = fmtRp(sbTotals[1]);
+            $('sb-tot-2').innerText = fmtRp(sbTotals[2]);
+
+            [1, 2].forEach(n => {
+                const diff = (Number($(`sb${n}-paid`).value) || 0) - sbTotals[n];
+                $(`sb${n}-diff-lbl`).innerText = diff >= 0 ? 'Kembalian:' : 'Kurang Bayar:';
+                $(`sb${n}-diff-val`).innerText = fmtRp(Math.abs(diff));
+                $(`sb${n}-diff-val`).style.color = diff >= 0 ? 'var(--success)' : 'var(--danger)';
+                $(`sb${n}-cust-req`).innerText = diff < 0 ? '(Wajib)' : '(Opsional)';
+                $(`sb${n}-cust-req`).style.color = diff < 0 ? 'var(--danger)' : '#64748b';
+            });
+        }
+        function processSplitBill() {
+            const { bill1, bill2 } = getSplitPartitions();
+            if (!bill2.length) return alert("Pilih minimal 1 item untuk masuk ke Nota 2 (Pisah)!");
+            if (!bill1.length) return alert("Sisakan minimal 1 item di Nota 1 (Utama), atau gunakan tombol Bayar Sekarang.");
+
+            const paid1 = Number($('sb1-paid').value) || 0, paid2 = Number($('sb2-paid').value) || 0;
+            const cust1 = $('sb1-cust').value.trim(), cust2 = $('sb2-cust').value.trim();
+
+            if (paid1 < sbTotals[1] && !cust1) { $('sb1-cust').focus(); return alert("Isi Nama Pelanggan Nota 1 karena nominal kurang bayar!"); }
+            if (paid2 < sbTotals[2] && !cust2) { $('sb2-cust').focus(); return alert("Isi Nama Pelanggan Nota 2 karena nominal kurang bayar!"); }
+
+            const m1 = sbPay[1].method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${sbPay[1].bank})`;
+            const m2 = sbPay[2].method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${sbPay[2].bank})`;
+
+            // Potong stok fisik 1x untuk seluruh keranjang agar akurat dan HPP FEFO tetap sinkron
+            deductCartStock(cart);
+            const productCostMap = new Map();
+            cart.forEach(c => productCostMap.set(`${c.id}_${c.priceType}`, c.cost));
+            [...bill1, ...bill2].forEach(it => {
+                const c = productCostMap.get(`${it.id}_${it.priceType}`);
+                if (c !== undefined) it.cost = c;
+            });
+
+            const now = new Date();
+            const res1 = commitSingleBill(bill1, paid1, m1, cust1, now, "1");
+            const res2 = commitSingleBill(bill2, paid2, m2, cust2, now, "2");
+            saveLocal();
+
+            if ($('chk-print-split').checked) {
+                printReceiptsBatch([res1.receipt, res2.receipt]);
+            }
+
+            alert(`Split Bill berhasil disimpan!\n• Nota 1: ${res1.receipt.id} (${fmtRp(sbTotals[1])})\n• Nota 2: ${res2.receipt.id} (${fmtRp(sbTotals[2])})`);
+            cart = []; renderCart(); renderCatalog(); updatePendingBadge(); closeModal('modal-split');
+        }
+
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1192,7 +1428,6 @@
             }
             updatePendingBadge(); closeModal('modal-settle');
         }
-
         // --- 11. PO CEPAT & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1278,6 +1513,7 @@
             stockLogs.unshift(log); saveLocal(); enqueueSync('products', p); enqueueSync('stockLogs', log);
             closeModal('modal-stocklog'); renderAdmin(); renderCatalog();
         }
+
         // --- 12. FILTER KALENDER, ADMIN & REFUND PER ITEM ---
         function getPresetBounds(preset, ref = new Date()) {
             const y = ref.getFullYear(), m = ref.getMonth(), dow = ref.getDay(), diffMon = dow === 0 ? 6 : dow - 1;
@@ -1330,7 +1566,6 @@
             stockLogs.forEach(l => { if (ensureRecordDateStr(l) > cutoff) adj(l.prodId, l.prodName, l.type === 'MASUK' ? -(Number(l.qty) || 0) : (Number(l.qty) || 0)); });
             return map;
         }
-
         function renderAdmin() {
             const { fromStr, toStr, label } = getCurrentFilterBounds();
             $('active-period-label').innerText = `Periode: ${label}${fromStr || toStr ? ` (${fromStr} s.d. ${toStr})` : ''}`;
@@ -1339,7 +1574,6 @@
             $('stat-modal').innerText = fmtRp(rep.modal); $('stat-return-cut').innerText = `-${fmtRp(rep.retCut)}`;
             $('stat-profit').innerText = fmtRp(rep.profit);
 
-            // 1. Rincian Penjualan & Omset per Nota (Max 3 terbaru + filter periode aktif)
             const sqRaw = $('admin-search-sales').value, sq = sqRaw.trim().toLowerCase();
             $('clear-sales-search').style.display = sqRaw ? 'flex' : 'none';
             const matchedSales = sq ? rep.fSales.filter(s =>
@@ -1361,7 +1595,11 @@
                         </div>
                         <div style="text-align:right;">
                             <div style="font-weight:800;color:var(--primary);font-size:0.86rem;">Omset: ${fmtRp(s.total)}</div>
-                            <div style="font-size:0.69rem;color:var(--success);">Laba: ${fmtRp(s.profit)} • <button class="btn-ref" style="padding:2px 6px;font-size:0.66rem;" data-ref-all="${esc(s.id)}">Refund Nota</button></div>
+                            <div style="font-size:0.69rem;color:var(--success);display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-top:2px;">
+                                <span>Laba: ${fmtRp(s.profit)}</span>
+                                <button class="btn-ref" style="background:#eff6ff;color:var(--primary);border-color:#bfdbfe;padding:2px 6px;font-size:0.66rem;" data-print-sale="${esc(s.id)}">🖨️ Cetak Nota</button>
+                                <button class="btn-ref" style="padding:2px 6px;font-size:0.66rem;" data-ref-all="${esc(s.id)}">Refund Nota</button>
+                            </div>
                         </div>
                     </div>
                     <div style="margin-top:4px;">
@@ -1384,7 +1622,6 @@
                 btnSales.innerText = showAllSales ? `Ringkas (${salesCap} Nota Terbaru)` : `Tampilkan Semua (${matchedSales.length} Nota)`;
             } else btnSales.style.display = 'none';
 
-            // 2. Kontrol Expired (Ringkas max 5 item)
             const expMode = $('expiry-filter-mode')?.value || 'all';
             const allExp = getAllExpiryBatches();
             const showExp = expMode === 'due' ? allExp.filter(d => d.isDue) : allExp;
@@ -1400,7 +1637,6 @@
                 btnExp.innerText = showAllExp ? `Ringkas (${COMPACT_LIMIT} Batch)` : `Tampilkan Semua (${showExp.length} Batch)`;
             } else btnExp.style.display = 'none';
 
-            // 3. Inventori (Ringkas max 5 item saat tidak mencari)
             const q = $('admin-search-prod').value.trim().toLowerCase();
             const fProds = q ? products.filter(p => scoreMatch(p, q) > 0) : products;
             const invLimit = q ? 25 : COMPACT_LIMIT;
@@ -1424,7 +1660,6 @@
                 btnInv.innerText = showAllInv ? `Ringkas (${invLimit} Barang)` : `Tampilkan Semua (${fProds.length} Barang)`;
             } else btnInv.style.display = 'none';
 
-            // 4. Riwayat Retur & Stok
             $('admin-returnlog-list').innerHTML = rep.fReturns.slice(0, 25).map(r =>
                 `<tr><td><small>${ensureRecordDateStr(r)}</small></td><td><b>${esc(r.origSaleId)}</b></td><td>${esc(r.prodName)} (${fmtQty(r.qty, r.unitType)})</td><td style="color:var(--danger);">-${fmtRp(r.refundAmount)}</td><td style="color:var(--danger);">-${fmtRp(r.profitDelta)}</td><td>${esc(r.reason)}</td></tr>`
             ).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada retur layak jual.</td></tr>`;
@@ -1434,21 +1669,37 @@
             ).join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada mutasi stok.</td></tr>`;
         }
 
-        // Delegasi Klik Tombol Refund Item & Refund Nota
         $('admin-sales-list').addEventListener('click', e => {
+            const btnPrint = e.target.closest('[data-print-sale]');
+            if (btnPrint) {
+                const s = sales.find(x => String(x.id) === String(btnPrint.dataset.printSale));
+                if (s) printReceipt({
+                    id: s.id,
+                    date: s.timestamp ? new Date(s.timestamp).toLocaleString('id-ID') : `${ensureRecordDateStr(s)} ${s.timeStr || ''}`.trim(),
+                    cashier: s.cashier || '-',
+                    customer: s.customer || '',
+                    items: s.items || [],
+                    total: s.total,
+                    paid: s.paid ?? s.total,
+                    change: s.change ?? 0,
+                    method: String(s.method || 'TUNAI').replace(/\s*\[LUNAS\]/g, ''),
+                    isSettled: String(s.method || '').includes('[LUNAS]')
+                });
+                return;
+            }
             const btnItem = e.target.closest('[data-ref-sale]');
             if (btnItem) return processRefund(btnItem.dataset.refSale, Number(btnItem.dataset.refIdx));
             const btnAll = e.target.closest('[data-ref-all]');
             if (btnAll) return processRefund(btnAll.dataset.refAll, -1);
         });
 
-        // Delegasi Klik Edit / Hapus Produk
         $('admin-prod-list').addEventListener('click', e => {
             const ed = e.target.closest('[data-edit]');
             if (ed) return openProdModal(ed.dataset.edit);
             const dl = e.target.closest('[data-del]');
             if (dl) return deleteProd(dl.dataset.del);
         });
+
         function processRefund(saleId, itemIdx) {
             if (activeSession?.role !== 'ADMIN') return alert("Akses ditolak! Hanya Owner / Admin yang dapat melakukan refund.");
             const s = sales.find(x => String(x.id) === String(saleId));
@@ -1466,9 +1717,8 @@
                 } else if (!confirm(`Refund item "${it.name}" (${fmtQty(it.qty, it.unitType)}) & kembalikan ke stok layak jual?`)) return;
             } else {
                 if (!confirm(`Refund SELURUH NOTA ${s.id} (${fmtRp(s.total)}) & kembalikan semua barang layak jual ke stok?`)) return;
-            }
-
-            const reason = prompt("Alasan refund (opsional):", "Barang layak jual / batal beli");
+    }
+   const reason = prompt("Alasan refund (opsional):", "Barang layak jual / batal beli");
             if (reason === null) return;
 
             const targets = itemIdx === -1 ? [...s.items] : [s.items[itemIdx]];
@@ -1542,22 +1792,30 @@
             if (confirm("Hapus barang ini?")) { products = products.filter(x => String(x.id) !== String(id)); saveLocal(); enqueueSync('products', id, 'delete'); renderAdmin(); renderCatalog(); }
         }
 
-        // --- 14. CETAK STRUK & PDF PRESENTASI (LIHAT / STOK AKHIR PERIODE) ---
-        function printReceipt(d) {
+        // --- 14. CETAK STRUK & PDF PRESENTASI ---
+        const buildSingleReceiptHTML = d => `<div style="text-align:center;font-weight:bold;font-size:12px;">MAHAKARYA FRESH MART</div>
+            <div style="text-align:center;font-size:9px;margin-bottom:5px;">Nota: ${esc(d.id)}<br>${esc(d.date)}<br>Kasir: ${esc(d.cashier)}${d.customer && !d.isPending && !d.isSettled ? `<br>Pelanggan: ${esc(d.customer)}` : ''}</div>
+            <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;margin-bottom:4px;">${(d.items || []).map(i => `<div>${esc(i.name)}</div><div style="display:flex;justify-content:space-between;"><span>${fmtQty(i.qty, i.unitType)} x ${Number(i.price).toLocaleString()}</span><span>${getItemSub(i).toLocaleString()}</span></div>`).join('')}</div>
+            <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>${fmtRp(d.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Metode:</span><span>${esc(d.method)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Dibayar:</span><span>${fmtRp(d.paid)}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Kembali:</span><span>${fmtRp(d.change || 0)}</span></div>
+            ${d.isPending ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">KURANG BAYAR (${esc(d.customer)}): ${fmtRp(d.remaining)}</div>` : ''}
+            ${d.isSettled ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">LUNAS (${esc(d.customer)})</div>` : ''}
+            <div style="text-align:center;margin-top:8px;font-size:9px;">Terima Kasih</div>`;
+
+        function printReceiptsBatch(list) {
             document.body.className = 'print-receipt';
             const area = $('receipt-area');
-            area.innerHTML = `<div style="text-align:center;font-weight:bold;font-size:12px;">MAHAKARYA FRESH MART</div>
-                <div style="text-align:center;font-size:9px;margin-bottom:5px;">Nota: ${esc(d.id)}<br>${esc(d.date)}<br>Kasir: ${esc(d.cashier)}${d.customer && !d.isPending && !d.isSettled ? `<br>Pelanggan: ${esc(d.customer)}` : ''}</div>
-                <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;margin-bottom:4px;">${(d.items || []).map(i => `<div>${esc(i.name)}</div><div style="display:flex;justify-content:space-between;"><span>${fmtQty(i.qty, i.unitType)} x ${Number(i.price).toLocaleString()}</span><span>${getItemSub(i).toLocaleString()}</span></div>`).join('')}</div>
-                <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL:</span><span>${fmtRp(d.total)}</span></div>
-                <div style="display:flex;justify-content:space-between;"><span>Metode:</span><span>${esc(d.method)}</span></div>
-                <div style="display:flex;justify-content:space-between;"><span>Dibayar:</span><span>${fmtRp(d.paid)}</span></div>
-                <div style="display:flex;justify-content:space-between;"><span>Kembali:</span><span>${fmtRp(d.change || 0)}</span></div>
-                ${d.isPending ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">KURANG BAYAR (${esc(d.customer)}): ${fmtRp(d.remaining)}</div>` : ''}
-                ${d.isSettled ? `<div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">LUNAS (${esc(d.customer)})</div>` : ''}
-                <div style="text-align:center;margin-top:8px;font-size:9px;">Terima Kasih</div>`;
+            area.innerHTML = list.map((d, idx) =>
+                (idx > 0 ? `<div style="border-top:2px dashed #000;margin:12px 0;padding-top:6px;text-align:center;font-size:8px;">--- POTONG NOTA ---</div>` : '') + buildSingleReceiptHTML(d)
+            ).join('');
             area.style.display = 'block';
             setTimeout(() => { window.print(); area.style.display = 'none'; }, 250);
+        }
+
+        function printReceipt(d) {
+            printReceiptsBatch([d]);
         }
 
         function buildPrintableReportHTML(fromStr, toStr, label, stockOnly = false) {
@@ -1617,4 +1875,4 @@
         }
     </script>
 </body>
-</html>
+</html>     
