@@ -1,41 +1,30 @@
-const CACHE_NAME = 'mahakarya-pos-v1';
-const urlsToCache = [
-  './',
-  './index.html'
-];
+const CACHE_NAME = 'mahakarya-pos-v10.2';
+const ASSETS = ['./', './index.html', './manifest.json'];
 
-// 1. Install Service Worker dan Simpan Cache
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        return cache.addAll(urlsToCache);
-      })
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
-// 2. Ambil Data dari Cache saat Offline
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        // Jika ada di cache, ambil dari cache. Jika tidak, ambil dari internet.
-        return response || fetch(event.request);
-      })
-  );
-});
-
-// 3. Hapus Cache Lama jika ada pembaruan sistem
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request)
+      .then(response => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
