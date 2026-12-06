@@ -237,7 +237,7 @@
             </div>
         </div>
     </div>
-    <!-- ADMIN VIEW -->
+<!-- ADMIN VIEW -->
     <div id="view-admin" class="main-view">
         <div class="admin-container">
             <div class="card">
@@ -403,8 +403,8 @@
                     </table>
                 </div>
                 <button id="btn-toggle-asset" class="toggle-more-btn" style="display:none;" onclick="showAllAsset=!showAllAsset; renderAdmin();"></button>
-    </div>
-    <!-- PENGATURAN TOKO & AKUN -->
+            </div>
+            <!-- PENGATURAN TOKO & AKUN -->
             <div class="card">
                 <h3 style="font-size:0.95rem; margin-bottom:8px;">🏪 Pengaturan Nama Toko, Akun & PIN</h3>
                 <div class="po-card" style="background:#eff6ff; border-color:#bfdbfe; margin-bottom:8px;">
@@ -510,13 +510,14 @@
                 </div>
             </div>
         </div>
-        <label class="print-opt" style="display:flex; margin-bottom:8px;">
-            <input type="checkbox" id="chk-print-split" checked>
+
+        <label id="opt-print-split" class="print-opt" style="margin-bottom:8px;">
+            <input type="checkbox" id="chk-print-split" onchange="$('btn-finish-split').innerText = this.checked ? 'SELESAI & CETAK (2 NOTA)' : 'SIMPAN SPLIT BILL (2 NOTA)'">
             <span>🖨️ Cetak Nota 1 & Nota 2 Setelah Simpan</span>
         </label>
         <div class="grid-2">
             <button onclick="closeModal('modal-split')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button>
-            <button onclick="processSplitBill()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAIKAN SPLIT BILL (2 NOTA)</button>
+            <button id="btn-finish-split" onclick="processSplitBill()" style="padding:10px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK (2 NOTA)</button>
         </div>
     </div></div>
 
@@ -535,7 +536,6 @@
             <button onclick="printSelectedReport()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">🖨️ PRINT / SIMPAN PDF</button>
         </div>
     </div></div>
-
     <div class="modal" id="modal-weigh"><div class="modal-content">
         <h3 id="weigh-prod-name">Produk Timbang</h3>
         <p id="weigh-prod-rate" style="font-size:0.83rem; color:var(--primary); font-weight:bold; margin-bottom:10px;"></p>
@@ -619,11 +619,12 @@
         </div>
         <div style="display:flex; justify-content:space-between; margin-bottom:9px; font-weight:bold;"><span id="change-label">Kembalian:</span><span id="pay-change" style="color:var(--success);">Rp 0</span></div>
         <label id="opt-print-checkout" class="print-opt">
-            <input type="checkbox" id="chk-print-checkout" checked onchange="$('btn-finish-pay').innerText = this.checked ? 'SELESAI & CETAK' : 'SIMPAN TRANSAKSI'">
+            <input type="checkbox" id="chk-print-checkout" onchange="$('btn-finish-pay').innerText = this.checked ? 'SELESAI & CETAK' : 'SIMPAN TRANSAKSI'">
             <span>🖨️ Cetak Nota / Struk</span>
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-checkout')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-pay" onclick="processTransaction()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SELESAI & CETAK</button></div>
     </div></div>
+
     <div class="modal" id="modal-pending"><div class="modal-content wide">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;"><h3>Daftar Belum Bayar / Kurang Bayar</h3><button onclick="closeModal('modal-pending')" style="background:none; border:none; font-size:1.2rem; font-weight:bold;">✕</button></div>
         <div id="pending-list" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -648,7 +649,7 @@
         </div>
         <div style="display:flex; justify-content:space-between; margin-bottom:9px; font-weight:bold;"><span id="settle-status-label">Sisa Kurang:</span><span id="settle-rem-display">Rp 0</span></div>
         <label id="opt-print-settle" class="print-opt">
-            <input type="checkbox" id="chk-print-settle" checked onchange="$('btn-finish-settle').innerText = this.checked ? 'SIMPAN & CETAK' : 'SIMPAN PELUNASAN'">
+            <input type="checkbox" id="chk-print-settle" onchange="$('btn-finish-settle').innerText = this.checked ? 'SIMPAN & CETAK' : 'SIMPAN PELUNASAN'">
             <span>🖨️ Cetak Nota / Struk</span>
         </label>
         <div class="grid-2"><button onclick="closeModal('modal-settle')" style="padding:10px; border:none; border-radius:8px; font-weight:bold;">BATAL</button><button id="btn-finish-settle" onclick="processSettle()" style="padding:10px; background:var(--success); color:#fff; border:none; border-radius:8px; font-weight:bold;">SIMPAN & CETAK</button></div>
@@ -678,7 +679,6 @@
 
     <div id="receipt-area" style="display:none;"></div>
     <div id="pdf-report-area" style="display:none;"></div>
-
     <script>
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
@@ -686,7 +686,7 @@
         const FB_URL = "https://mahakarya-pos-default-rtdb.asia-southeast1.firebasedatabase.app";
         const TG_TOKEN = "8605420305:AAFvVkxrqCRp-xsWakwD49uTSuOSLtvggTk";
         const TG_CHAT_ID = "8563167649";
-        const SCHEMA_VER = "v10.2.0", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
+        const SCHEMA_VER = "v10.2.1", REPORT_MAX_DAYS = 730, COMPACT_LIMIT = 5, SALES_LIMIT = 3, RET_LIMIT = 3;
 
         if (localStorage.getItem('mk_schema_ver') !== SCHEMA_VER) {
             ['mk_prods', 'mk_sales', 'mk_pending', 'mk_stocklogs', 'mk_returnlogs', 'mk_settled_legacy'].forEach(k => localStorage.removeItem(k));
@@ -843,6 +843,7 @@
             const avgHpp = stock > 0 ? Math.round(roundedHpp / stock) : defCost;
             return { assetHpp: roundedHpp, retailVal, avgHpp };
         }
+
         // --- 3. PEMETAAN DATABASE FIREBASE ---
         const parseNodeEntries = raw => !raw ? [] : Array.isArray(raw) ? raw.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === 'object') : typeof raw === 'object' ? Object.entries(raw).filter(([, v]) => v && typeof v === 'object') : [];
 
@@ -925,8 +926,7 @@
                 else prod.batches.push({ id: bId, qty: bQty, cost: Number(prod.cost) || 0, expiryDate: expDate, batasRetur, alertDays });
             });
         }
-
-        // --- 4. FIREBASE CLOUD SYNC ---
+    // --- 4. FIREBASE CLOUD SYNC ---
         async function fetchTO(url, opt = {}, ms = 7500) {
             const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
             try { const r = await fetch(url, { ...opt, signal: ctrl.signal }); clearTimeout(t); return r; }
@@ -1062,13 +1062,13 @@
             await processSyncQueue(); await pullFromCloud();
             alert(`Sinkronisasi selesai! (${products.length} produk, ${sales.filter(s => !s.refunded).length} transaksi)`);
         }
+
         function cleanOldData() {
             const today = formatLocalDate();
             sales = sales.filter(s => daysBetween(ensureRecordDateStr(s), today) <= REPORT_MAX_DAYS);
             stockLogs = stockLogs.filter(l => daysBetween(ensureRecordDateStr(l), today) <= REPORT_MAX_DAYS);
             returnLogs = returnLogs.filter(r => daysBetween(ensureRecordDateStr(r), today) <= REPORT_MAX_DAYS);
         }
-
         // --- 5. LOGIN PIN, LUPA PIN & PENGATURAN TOKO ---
         function pressPin(n) { if (currentPin.length < 6) { currentPin += n; updateDots(); } }
         function clearPin() { currentPin = ""; updateDots(); }
@@ -1419,7 +1419,6 @@
             $('btn-checkout').disabled = !hasValid;
             $('btn-split-bill').disabled = !hasValid;
         }
-
         // --- 9. CHECKOUT, SPLIT BILL & RECORD BUILDER ---
         function getNextDenomAbove(total) {
             const t = Math.max(0, Math.round(Number(total) || 0));
@@ -1465,9 +1464,10 @@
             if (!cart.length) return;
             const total = getCartTotal();
             const isAdmin = activeSession?.role === 'ADMIN';
+            // Kasir otomatis cetak; Admin default tidak dicentang & tidak otomatis cetak
             $('opt-print-checkout').style.display = isAdmin ? 'flex' : 'none';
-            $('chk-print-checkout').checked = true;
-            $('btn-finish-pay').innerText = 'SELESAI & CETAK';
+            $('chk-print-checkout').checked = !isAdmin;
+            $('btn-finish-pay').innerText = !isAdmin ? 'SELESAI & CETAK' : 'SIMPAN TRANSAKSI';
             $('pay-total-display').innerText = fmtRp(total);
             $('pay-input').value = $('cust-name').value = '';
             renderQuickCashOptions(total);
@@ -1520,10 +1520,12 @@
                 return { isPending: false, receipt: { id, date: now.toLocaleString('id-ID'), cashier, customer: cust, items: itemsList, total, paid, change: diff, method } };
             }
         }
+
         function processTransaction() {
             const total = getCartTotal(), paid = Number($('pay-input').value) || 0, diff = paid - total;
             const cust = $('cust-name').value.trim();
-            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-checkout').checked;
+            const isAdmin = activeSession?.role === 'ADMIN';
+            const doPrint = isAdmin ? $('chk-print-checkout').checked : true;
             const method = payState.pay.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.pay.bank})`;
 
             if (diff < 0 && !cust) { $('cust-name').focus(); return alert("Masukkan Nama Pelanggan untuk Kurang Bayar!"); }
@@ -1534,17 +1536,17 @@
 
             if (doPrint) printReceipt(res.receipt);
             if (res.isPending) alert(`Dicatat KURANG BAYAR atas nama ${cust}`);
-            else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan tanpa cetak nota.`);
+            else if (!doPrint) alert(`Transaksi ${res.receipt.id} tersimpan.`);
 
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-checkout');
         }
-
         // --- 9B. SPLIT BILL (PISAH NOTA) ---
         function openSplitBillModal() {
             cart = cart.filter(c => c.qty > 0);
             renderCart();
             if (!cart.length) return;
 
+            const isAdmin = activeSession?.role === 'ADMIN';
             $('sb-items-list').innerHTML = cart.map((it, idx) => {
                 const isW = it.unitType === 'kg';
                 const qtyCtrl = isW
@@ -1562,7 +1564,10 @@
             }).join('');
 
             $('sb1-paid').value = $('sb2-paid').value = $('sb1-cust').value = $('sb2-cust').value = '';
-            $('chk-print-split').checked = true;
+            // Kasir otomatis cetak; Admin default tidak dicentang
+            $('opt-print-split').style.display = isAdmin ? 'flex' : 'none';
+            $('chk-print-split').checked = !isAdmin;
+            $('btn-finish-split').innerText = !isAdmin ? 'SELESAI & CETAK (2 NOTA)' : 'SIMPAN SPLIT BILL (2 NOTA)';
             setSBMethod(1, 'TUNAI');
             setSBMethod(2, 'TUNAI');
             updateSplitPreview();
@@ -1631,6 +1636,8 @@
 
             const paid1 = Number($('sb1-paid').value) || 0, paid2 = Number($('sb2-paid').value) || 0;
             const cust1 = $('sb1-cust').value.trim(), cust2 = $('sb2-cust').value.trim();
+            const isAdmin = activeSession?.role === 'ADMIN';
+            const doPrint = isAdmin ? $('chk-print-split').checked : true;
 
             if (paid1 < sbTotals[1] && !cust1) { $('sb1-cust').focus(); return alert("Isi Nama Pelanggan Nota 1 karena nominal kurang bayar!"); }
             if (paid2 < sbTotals[2] && !cust2) { $('sb2-cust').focus(); return alert("Isi Nama Pelanggan Nota 2 karena nominal kurang bayar!"); }
@@ -1651,11 +1658,12 @@
             const res2 = commitSingleBill(bill2, paid2, m2, cust2, now, "2");
             saveLocal();
 
-            if ($('chk-print-split').checked) printReceiptsBatch([res1.receipt, res2.receipt]);
+            if (doPrint) printReceiptsBatch([res1.receipt, res2.receipt]);
 
             alert(`Split Bill berhasil disimpan!\n• Nota 1: ${res1.receipt.id} (${fmtRp(sbTotals[1])})\n• Nota 2: ${res2.receipt.id} (${fmtRp(sbTotals[2])})`);
             cart = []; renderCart(); renderCatalog(); updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-split');
         }
+
         // --- 10. DAFTAR BELUM BAYAR & CICILAN ---
         function updatePendingBadge() { $('pending-count').innerText = new Set(pendingTx.map(p => p.customer.trim().toLowerCase())).size; }
         function getGroupedPending() {
@@ -1693,9 +1701,10 @@
             activeSettleCustomer = getGroupedPending().find(g => g.key === custKey);
             if (!activeSettleCustomer) return;
             const isAdmin = activeSession?.role === 'ADMIN';
+            // Kasir otomatis cetak; Admin default tidak dicentang
             $('opt-print-settle').style.display = isAdmin ? 'flex' : 'none';
-            $('chk-print-settle').checked = true;
-            $('btn-finish-settle').innerText = 'SIMPAN & CETAK';
+            $('chk-print-settle').checked = !isAdmin;
+            $('btn-finish-settle').innerText = !isAdmin ? 'SIMPAN & CETAK' : 'SIMPAN PELUNASAN';
             $('settle-info').innerHTML = `<b>Pelanggan:</b> ${esc(activeSettleCustomer.customerName)}<br><b>Nota:</b> ${activeSettleCustomer.txs.map(t => esc(t.id)).join(', ')}<br><b style="color:var(--danger);">Sisa Tagihan: ${fmtRp(activeSettleCustomer.totalRemaining)}</b>`;
             $('settle-amount').value = activeSettleCustomer.totalRemaining;
             setMethod('settle', 'TUNAI'); calcSettleChange(); closeModal('modal-pending'); $('modal-settle').style.display = 'flex';
@@ -1711,7 +1720,8 @@
             if (!activeSettleCustomer) return;
             const pay = Number($('settle-amount').value) || 0;
             if (pay <= 0) return alert("Masukkan nominal bayar!");
-            const doPrint = activeSession?.role !== 'ADMIN' || $('chk-print-settle').checked;
+            const isAdmin = activeSession?.role === 'ADMIN';
+            const doPrint = isAdmin ? $('chk-print-settle').checked : true;
             const method = payState.settle.method === 'TUNAI' ? 'TUNAI' : `NONTUNAI (${payState.settle.bank})`;
             const cashier = activeSession?.name || 'Kasir', now = new Date(), dateStr = formatLocalDate(now);
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -1745,7 +1755,6 @@
             }
             updatePendingBadge(); updateRecentSalesBadge(); closeModal('modal-settle');
         }
-
         // --- 11. PO CEPAT (SATUAN & MULTI-ITEM 1 HPP) & SUSUT ---
         const buildProdOptions = (q = '', selId = '') => {
             const list = q ? products.filter(p => scoreMatch(p, q.toLowerCase()) > 0) : products;
@@ -1779,6 +1788,7 @@
             };
             btn.closest('.batch-box').querySelector('.b-list').appendChild(r);
         }
+
         // PILIH BANYAK ITEM UNTUK 1 HPP SAMA DI PO
         function openMultiPickPOModal() {
             multiPickPOIds.clear();
@@ -1868,7 +1878,6 @@
             const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             let count = 0;
 
-            // 1. Proses baris satuan
             document.querySelectorAll('#po-rows-container .po-card').forEach(card => {
                 const p = products.find(x => String(x.id) === card.querySelector('.po-prod').value);
                 const qty = Number(card.querySelector('.po-qty').value) || 0, cost = Number(card.querySelector('.po-cost').value);
@@ -1881,7 +1890,6 @@
                 applySingleItemPO(p, qty, newCost, batchesInput, poDate, timeStr, note, count++);
             });
 
-            // 2. Proses grup multi-item 1 HPP
             document.querySelectorAll('#po-rows-container .po-group-card').forEach(grp => {
                 const grpCostRaw = Number(grp.querySelector('.po-grp-cost').value);
                 const grpExp = grp.querySelector('.po-grp-exp').value || '';
@@ -2057,7 +2065,8 @@
             ) : rep.fSales;
             const salesCap = sq ? 25 : SALES_LIMIT;
             const visibleSales = showAllSales ? matchedSales : matchedSales.slice(0, salesCap);
-        $('admin-sales-list').innerHTML = !visibleSales.length
+
+            $('admin-sales-list').innerHTML = !visibleSales.length
                 ? `<p style="text-align:center;color:#94a3b8;padding:12px;font-size:0.8rem;">${sq ? `Tidak ada nota/barang "${esc(sqRaw.trim())}" pada periode ${esc(label)}.` : 'Belum ada transaksi pada periode ini.'}</p>`
                 : visibleSales.map(s => `<div class="nota-card">
                     <div class="nota-head">
@@ -2145,25 +2154,7 @@
                 btnInv.style.display = 'block';
                 btnInv.innerText = showAllInv ? `Ringkas (${invLimit} Barang)` : `Tampilkan Semua (${fProds.length} Barang)`;
             } else btnInv.style.display = 'none';
-
-            // RIWAYAT RETUR RINGKAS (3 TERBARU)
-            const visibleReturns = showAllRet ? rep.fReturns : rep.fReturns.slice(0, RET_LIMIT);
-            $('admin-returnlog-list').innerHTML = visibleReturns.map(r => {
-                const origBadge = r.origDateStr ? `<br><small style="color:#64748b;">Nota: ${esc(r.origDateStr)}</small>` : '';
-                return `<tr><td><small>${ensureRecordDateStr(r)}</small>${origBadge}</td><td><b>${esc(r.origSaleId)}</b></td><td>${esc(r.prodName)} (${fmtQty(r.qty, r.unitType)})</td><td style="color:var(--danger);">-${fmtRp(r.refundAmount)}</td><td style="color:var(--danger);">-${fmtRp(r.profitDelta)}</td><td>${esc(r.reason)}</td></tr>`;
-            }).join('') || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada retur layak jual.</td></tr>`;
-
-            const btnRet = $('btn-toggle-ret');
-            if (rep.fReturns.length > RET_LIMIT) {
-                btnRet.style.display = 'block';
-                btnRet.innerText = showAllRet ? `Ringkas (${RET_LIMIT} Retur Terbaru)` : `Tampilkan Semua (${rep.fReturns.length} Retur)`;
-            } else btnRet.style.display = 'none';
-
-            $('admin-stocklog-list').innerHTML = rep.fLogs.slice(0, 25).map(l =>
-                `<tr><td><small>${ensureRecordDateStr(l)}</small></td><td><span class="badge ${l.type==='MASUK'?'b-weigh':'b-out'}">${l.type}</span></td><td><b>${esc(l.prodName)}</b></td><td>${l.type==='MASUK'?'+':'-'}${fmtQty(l.qty, l.unitType)}</td><td>${esc(l.note)}</td></tr>`
-            ).join('') || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada mutasi stok.</td></tr>`;
-
-            // TOTAL ASET STOK DARI HPP
+        // TOTAL ASET STOK DARI HPP
             let totalAssetHpp = 0, totalAssetRetail = 0;
             const assetItems = products.map(p => {
                 const { assetHpp, retailVal, avgHpp } = computeProductHppAsset(p);
@@ -2222,6 +2213,7 @@
             const btnAll = e.target.closest('[data-ref-all]');
             if (btnAll) return processRefund(btnAll.dataset.refAll, -1);
         });
+
         $('admin-prod-list').addEventListener('click', e => {
             const ed = e.target.closest('[data-edit]');
             if (ed) return openProdModal(ed.dataset.edit);
@@ -2283,7 +2275,6 @@
             enqueueSync('sales', s);
             saveLocal(); renderAdmin(); renderCatalog();
         }
-
         // --- 13. PRODUK CRUD ---
         function toggleProdUnitLabels() {
             const w = $('p-unit-type').value === 'kg';
